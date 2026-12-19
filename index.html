@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carnet d'adresses Saint-Malo</title>
+<meta name="claude:search" content="Petit guide de voyage en forme de livre dont on tourne les pages, avec les bonnes adresses autour d'une location à Saint-Malo : Saint-Malo, Cancale, Dinan et Dinard. Mise en page éditoriale façon city guide imprimé, en double page sur grand écran et page par page sur téléphone, avec chapitres par ville, sommaire et adresses cliquables vers l'itinéraire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#e8e6e1,#1a1a1a);--deskink:light-dark(#55524c,#a8a49c);--paper:#fbfaf7;--ink:#1c1b19;--soft:#6b6760;--rule:#d9d5cc;--link:#2b4a66;--pw:min(440px,calc(100vw - 32px),calc((100vh - 110px) * .7))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(min-width:960px){:root{--pw:min(460px,calc((100vh - 110px) * .7),calc((100vw - 80px) / 2))}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--desk);font-family:Newsreader,Georgia,serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;justify-content:center}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{padding:28px 16px 10px;display:grid;place-items:center;width:100%}
+.book{position:relative;width:var(--pw);height:calc(var(--pw) / .7);perspective:2600px;transition:transform .7s ease}
+.spread .book{width:calc(var(--pw) * 2)}
+.spread .book::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:40px;margin-left:-20px;z-index:900;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.07) 45%,rgba(0,0,0,.12) 50%,rgba(0,0,0,.05) 55%,transparent)}
+.leaf{position:absolute;top:0;left:0;width:var(--pw);height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.65,.25,1),visibility 0s;cursor:pointer}
+.spread .leaf{left:50%}
+.leaf.turned{transform:rotateY(-180deg)}
+.single .leaf.turned{visibility:hidden;transition:transform .9s cubic-bezier(.35,.65,.25,1),visibility 0s .9s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);color:var(--ink);overflow:hidden;font-size:clamp(13px,calc(var(--pw) / 29),16px);line-height:1.42;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.12)}
+.back{transform:rotateY(180deg)}
+.spread .face{box-shadow:0 1px 2px rgba(0,0,0,.06)}
+</style>
+<main class="stage"><div class="book" id="book"></div></main>
+
+<style>
+.pg{position:absolute;inset:0;padding:8% 10% 5.5%;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.run{display:flex;justify-content:space-between;font-size:.78em;color:var(--soft);font-variant:small-caps;letter-spacing:.04em;margin-bottom:1.6em}
+.folio{margin-top:auto;padding-top:1em;text-align:center;font-size:.8em;color:var(--soft)}
+.pg h2{font-weight:400;font-size:1.95em;line-height:1.05;margin:0 0 .5em;font-style:italic}
+.e{margin-bottom:.85em}
+.pg .lead{font-style:italic;color:var(--soft);margin:-.2em 0 1.1em}
+.e a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.18em}
+.e a:hover{text-decoration-color:var(--link);color:var(--link)}
+.e .ad{display:block;font-style:italic;color:var(--soft);font-size:.9em}
+.e p{margin:.15em 0 0}
+.open h1{font-weight:400;font-size:3.6em;line-height:.95;margin:auto 0 .5em;padding-bottom:.35em;border-bottom:1px solid var(--rule);letter-spacing:-.01em}
+.open .coord{font-style:italic;color:var(--soft);font-size:.9em;padding-bottom:1.2em;border-bottom:1px solid var(--rule);margin-bottom:1.2em}
+.open p,.prose p{margin:0 0 .8em;hyphens:auto}
+.dc::first-letter{float:left;font-size:3.3em;line-height:.85;padding:.06em .08em 0 0}
+.open .folio{margin-top:0}
+.open .how{margin-top:.6em;font-style:italic;color:var(--soft)}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{display:flex;align-items:baseline;gap:.5em;padding:.18em 0}
+.toc li::after{content:"";order:2;flex:1;border-bottom:1px dotted var(--rule)}
+.toc button{order:1;background:none;border:0;padding:.15em 0;cursor:pointer;text-align:left;font-size:1em}
+.toc button:hover{color:var(--link)}
+.toc span{order:3;color:var(--soft)}
+.toc .ch{font-variant:small-caps;letter-spacing:.04em;padding-top:.7em}
+.toc .ch:not(:has(button))::after{display:none}
+.toc .sub{display:block;padding:.1em 0 .2em;font-size:.88em;color:var(--soft);line-height:1.5}
+.toc .sub::after{display:none}
+.toc .sub button{font-size:1em;color:var(--ink);font-style:italic;padding:.1em 0}
+.toc .ch button{font-variant:small-caps;letter-spacing:.04em;font-weight:500}
+.cov{position:absolute;inset:0;background:#26313a;color:#f3f1ec;padding:12% 11%;display:flex;flex-direction:column}
+.cov .fr{position:absolute;inset:4.5%;border:1px solid rgba(243,241,236,.35);pointer-events:none}
+.cov small{font-variant:small-caps;letter-spacing:.06em;opacity:.8}
+.cov h1{font-weight:400;font-size:4.1em;line-height:.92;margin:auto 0 .2em}
+.cov p{font-style:italic;margin:0;opacity:.85;font-size:1.15em}
+.cov .bot{margin-top:2.6em;display:flex;justify-content:space-between;font-size:.85em;opacity:.75}
+.cov.backc{justify-content:center;text-align:center}
+.cov.backc h1{font-size:2.4em;margin:0 0 .4em;font-style:italic}
+</style>
+
+<style>
+.ctrl{display:flex;align-items:center;gap:22px;padding:14px 16px 24px;color:var(--deskink)}
+.ctrl button{min-width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;color:var(--deskink)}
+.ctrl button:disabled{opacity:.3;cursor:default}
+#count{font-style:italic;font-size:15px;min-width:90px;text-align:center}
+</style>
+<nav class="ctrl" aria-label="Pages">
+  <button id="prev" aria-label="Page précédente">‹</button>
+  <span id="count"></span>
+  <button id="next" aria-label="Page suivante">›</button>
+</nav>
+
+<script>
+{
+const map=(n,a,c)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+a+" "+c);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+const P=[
+ {t:"cover"},
+ {t:"prose",run:["Carnet d'adresses","Avant-propos"],h:"Bienvenue",body:[
+  "Vous voilà à Saint-Malo. On a rassemblé ici les endroits qu'on conseille à nos voyageurs, ceux où l'on emmène nos amis quand ils passent nous voir.",
+  "Rien d'exhaustif, et aucun piège à touristes : des crêperies où les Malouins vont aussi, quelques bonnes tables, des bars où l'on reste plus longtemps que prévu, et ce qu'il ne faut pas manquer à Cancale, Dinan et Dinard.",
+  "Les noms d'adresses sont cliquables : ils ouvrent l'itinéraire. Pour le reste, on est à un message."]},
+ {t:"toc"},
+ {t:"list",city:"Carnet d'adresses",sec:"Coups de cœur",h:"Mes coups de cœur",q:"",lead:"Si vous ne deviez en tester que trois, ce seraient celles-ci. Hugo",items:[
+  ["Doma","4 Grand Rue, intra-muros","Sans doute le plus petit resto de la ville, et l'un des plus chaleureux. Une cuisine du marché avec des goûts d'ailleurs, à prix doux. Fermé le dimanche et le lundi."],
+  ["Fidelis","10 rue Jacques-Cartier, intra-muros","Au pied des remparts, la cuisine fine et de saison de Solène et Ronan Mahé. Un peu plus cher, comptez autour de 35 € le menu. Réservez."],
+  ["Castor Bellux","5 rue Winston Churchill, Dinard","Une institution à Dinard depuis 1976 : pizzas généreuses, plats de bistrot, déco bariolée et ambiance de fête."]]},
+ {t:"list",city:"Cette saison",sec:"Hiver 2026–2027",h:"Cet hiver",q:"",lead:"Saint-Malo hors saison, c'est la ville pour soi, et la mer à son plus fort.",items:[
+  ["Le marché de Noël","Esplanade Saint-Vincent, Saint-Malo","Chalets, vin chaud et artisanat breton au pied des remparts, jusqu'au début janvier."],
+  ["Les Thermes Marins","100 boulevard Hébert, Saint-Malo","Face à la plage du Sillon : bassin d'eau de mer chauffée, hammam, sauna et parcours Aquatonic. Parfait pour une journée grise. Réservez avant."],
+  ["L'intra-muros à votre rythme","Office de tourisme, esplanade Saint-Vincent, Saint-Malo","Demandez le plan de visite « Suivez le guide » et faites le tour de la vieille ville sans la foule de l'été."],
+  ["Le Grand Aquarium","Rue du Général Patton, Saint-Malo","Le bon plan des jours de pluie, surtout avec des enfants."]]},
+ {t:"open",id:"saint-malo",city:"Saint-Malo",body:["La cité corsaire se visite à pied. Derrière les remparts, l'intra-muros concentre l'essentiel : ruelles de granit, crêperies, et la mer qui frappe les murs aux grandes marées.","Quand la foule devient trop dense, Saint-Servan est à dix minutes, plus calme, autour du port Solidor."],how:"Vous y êtes."},
+ {t:"list",city:"Saint-Malo",sec:"Crêperies",items:[
+  ["La Touline","6 place de la Poissonnerie","Une maison familiale, un patron adorable et des prix doux pour l'intra-muros."],
+  ["Crêperie la Brigantine","13 rue de Dinan","La valeur sûre. Même un samedi d'été, le service tient le rythme."],
+  ["Crêperie Grain Noir","Face à la Halle au Blé","Reprise par un père et son fils, toujours aussi régulière."],
+  ["Le Comptoir Breizh Café","6 rue de l'Orme","La crêpe revisitée, avec des produits soignés."]]},
+ {t:"list",city:"Saint-Malo",sec:"Crêperies",h:"… et avec vue",items:[
+  ["Le Petit Crêpier","6 rue Sainte-Barbe","Des galettes qu'on ne trouve pas ailleurs."],
+  ["Crêperie Solidor","Quai Solidor, Saint-Servan","Face au petit port de plaisance, loin de l'agitation."],
+  ["Le Corps de Garde","3 montée Notre-Dame","Perché sur les remparts. On y monte pour le coucher de soleil, plus que pour les crêpes."]]},
+ {t:"list",city:"Saint-Malo",sec:"Tables",items:[
+  ["L'Amiral","Gare maritime de la Bourse","Poissons et fruits de mer face à la baie. Beaucoup de Malouins en salle."],
+  ["Le Cambusier","Intra-muros","Une cuisine de saison qui mêle terre et mer, et une belle cave."],
+  ["Bistrot Autour du Beurre","7 rue de l'Orme","Le bistrot de la famille Bordier, où tout tourne autour de leurs beurres. Comptez 32 à 62 € par personne. La boutique, juste à côté, permet d'en ramener."],
+  ["Méson Chalut","8 rue de la Corne-de-Cerf","La table des grandes occasions."]]},
+ {t:"list",city:"Saint-Malo",sec:"Bistrots",h:"Bistrots & adresses décontractées",lead:"Pour bien manger sans chichis, dans une ambiance détendue.",items:[
+  ["Le Bistrot de Jean","6 rue de la Corne-de-Cerf","Un vrai bistrot de quartier, à l'écart du flux touristique. Ardoise courte, desserts maison, beaux vins de Loire."],
+  ["Les Filous","17 rue de Toulouse, intra-muros","Tapas à partager et poisson bien cuisiné, dans une ambiance détendue. Comptez 30 à 40 € par personne."],
+  ["Mucho Gusto","84 boulevard Chateaubriand","Le mexicain de Saint-Malo : tacos, birria, nachos à partager et cocktails à la tequila, pour un prix correct. Fermé le lundi et le mardi."]]},
+ {t:"list",city:"Saint-Malo",sec:"Boire un verre",items:[
+  ["Bar L'Aviso","Intra-muros","On a l'impression d'arriver à une soirée chez des amis. Longue carte de bières."],
+  ["Le Cunningham","Port des Bas-Sablons","Un décor de bateau en bois et le port en contrebas."],
+  ["Café Cancalais","1 quai Solidor, Saint-Servan","Une institution du quartier, pour un dernier verre au bord de l'eau."]]},
+ {t:"list",city:"Saint-Malo",sec:"À voir, à faire",items:[
+  ["Le tour des remparts","Intra-muros","Deux kilomètres au-dessus des plages et des îlots. Idéal en fin de journée."],
+  ["Le Grand Bé","Depuis la plage de Bon-Secours","Accessible à pied à marée basse. Chateaubriand y est enterré, face au large. Le Fort National se visite de la même façon."],
+  ["La piscine de Bon-Secours","Plage de Bon-Secours","Un bassin d'eau de mer des années 1930, avec ses plongeoirs."],
+  ["Le Sillon","Chaussée du Sillon","Trois kilomètres de plage entre l'intra-muros et Rochebonne, pour marcher face au vent."]]},
+ {t:"open",id:"cancale",city:"Cancale",body:["Un port de pêcheurs tourné vers la baie du Mont-Saint-Michel, et des parcs à huîtres qui se découvrent à marée basse.","On vient pour une douzaine mangée sur la cale, puis on monte sur le sentier des Douaniers pour la vue."],how:"À vingt minutes en voiture."},
+ {t:"list",city:"Cancale",sec:"À voir, à faire",items:[
+  ["La Pointe du Grouin","Pointe du Grouin, Cancale","Un promontoire à près de 50 m au-dessus de la mer : le Mont-Saint-Michel d'un côté, le Cap Fréhel de l'autre, les îles Chausey au large."],
+  ["Le sentier des Douaniers","Pointe des Crolles, port de la Houle","Le kilomètre 0 du GR34. Sept kilomètres de criques jusqu'à la Pointe du Grouin, sans difficulté."],
+  ["La Ferme Marine","Ferme Marine, Cancale","Une visite guidée d'environ 1 h 15 pour tout comprendre de l'élevage des huîtres. Horaires réduits hors saison, appelez avant."],
+  ["Les Laveuses d'huîtres","Place de l'église Saint-Méen","La statue en bronze des femmes qui lavaient les huîtres à la main pendant que les hommes étaient en mer."]]},
+ {t:"list",city:"Cancale",sec:"À table",items:[
+  ["Le marché aux huîtres","Rue des Parcs, port de la Houle","Ouvert tous les jours, de 9 h 30 à 17 h 30 environ. On achète aux producteurs, on mange sur les marches et on jette les coquilles sur la grève. Le matin, c'est plus tranquille."],
+  ["L'Atelier de l'Huître","Port de la Houle","Pour les huîtres, mais assis."],
+  ["La Table Breizh Café","Port de la Houle","Cuisine bretonne aux accents japonais, pour un beau dîner."]]},
+ {t:"open",id:"dinan",city:"Dinan",body:["Une ville médiévale restée presque intacte, au-dessus de la Rance. Tout part de la rue du Jerzual, pavée, bordée de maisons à colombages, qui descend jusqu'au port.","La descente est belle, la remontée plus sportive : prévoyez de bonnes chaussures."],how:"À trente minutes en voiture, ou une heure par le bus 10."},
+ {t:"list",city:"Dinan",sec:"À voir, à faire",items:[
+  ["Le château de Dinan","Rue du Château, Dinan","L'ancienne résidence des ducs de Bretagne, du XIVe siècle. Belle vue depuis la terrasse, et les remparts du XIIIe tout autour de la ville."],
+  ["La tour de l'Horloge","Rue de l'Horloge, Dinan","Le beffroi du XVe siècle, avec sa cloche offerte par Anne de Bretagne. Se visite surtout en saison."],
+  ["Le jardin anglais","Derrière la basilique Saint-Sauveur","La vue sur le viaduc et le port. La basilique abrite le cœur de Du Guesclin."],
+  ["Le chemin de halage jusqu'à Léhon","Port de Dinan","Deux kilomètres à pied le long de la Rance jusqu'au village de Léhon et son abbaye."],
+  ["Le marché du jeudi","Place Du Guesclin, Dinan","Le grand marché de la semaine, tous les jeudis matin."]]},
+ {t:"list",city:"Dinan",sec:"À table",items:[
+  ["Crêperie Ahna","7 rue de la Poissonnerie","Quatre générations de crêpiers. Comptez une quinzaine d'euros."],
+  ["Crêperie du Roy","15 rue de la Lainerie","La plus ancienne crêperie de la ville."],
+  ["La Fontaine du Jerzual","21 bis rue du Jerzual","Une terrasse dans la rue, une cheminée l'hiver. Mieux vaut réserver."],
+  ["Auberge des Terres Neuvas","25 rue du Quai","Au bord de l'eau, sur le port. Pile, au numéro 13, est juste à côté."]]},
+ {t:"open",id:"dinard",city:"Dinard",body:["De l'autre côté de l'estuaire, la station Belle Époque : villas, jardins, et la promenade du Clair de Lune, illuminée les soirs d'été.","Finissez à la plage de l'Écluse, d'où l'on a la plus belle vue sur Saint-Malo."],how:"À quinze minutes en voiture, ou en bus (lignes 14 et 16 depuis la gare de Saint-Malo). Le bateau-bus ne reprend qu'en avril."},
+ {t:"list",city:"Dinard",sec:"À voir, à faire",items:[
+  ["La promenade du Clair de Lune","Promenade du Clair de Lune, Dinard","Le long de la mer, entre jardins, palmiers et villas, de la pointe du Moulinet à la plage du Prieuré."],
+  ["La pointe du Moulinet","Pointe du Moulinet, Dinard","Les grandes villas néogothiques et la vue sur Saint-Malo et l'île de Cézembre."],
+  ["Les villas Belle Époque","Pointe de la Malouine, Dinard","Près de 400 villas protégées. L'office de tourisme propose des circuits à pied pour les découvrir."],
+  ["Les halles du marché","Halles de la Concorde, Dinard","Un des plus grands marchés de la région, tous les matins sous la verrière."]]},
+ {t:"list",city:"Dinard",sec:"À table",lead:"Et bien sûr le Castor Bellux, dans nos coups de cœur.",items:[
+  ["Le Marégraphe","Dinard","Une crêperie contemporaine et sa terrasse ombragée. Réservez."],
+  ["Crêperie Chez le Sarrazin","Dinard","Simple, généreuse, très appréciée."],
+  ["La Passerelle du Clair de Lune","Promenade du Clair de Lune","Une cuisine de bistrot créative, que les Dinardais connaissent bien."]]},
+ {t:"prose",run:["Carnet d'adresses","Pratique"],h:"Bon à savoir",body:[
+  "La mer monte vite ici, parmi les plus fortes marées d'Europe. Avant d'aller au Grand Bé ou au Fort National, regardez les horaires sur maree.info.",
+  "L'hiver, beaucoup de restaurants réduisent leurs jours d'ouverture. Un coup de téléphone avant de partir évite les mauvaises surprises.",
+  "Une question, un restaurant complet, une envie particulière ? Écrivez-nous à contact.clesetmarees@gmail.com. Bon séjour."]},
+ {t:"backc"}
+];
+
+function page(p,i){
+ const folio=`<div class="folio">${i}</div>`;
+ if(p.t==="cover")return `<div class="cov"><div class="fr"></div><small>Carnet d'adresses</small><h1>Saint-Malo</h1><p>et ses alentours</p><div class="bot"><span>Clés &amp; Marées</span><span>Hiver 2026</span></div></div>`;
+ if(p.t==="backc")return `<div class="cov backc"><div class="fr"></div><h1>Bon séjour</h1><p>Clés &amp; Marées, conciergerie à Saint-Malo</p><div class="bot" style="justify-content:center">contact.clesetmarees@gmail.com</div></div>`;
+ if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:q.city,j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).name==="Pour commencer"?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:"Pour commencer",j:null,subs:[]});g.at(-1).subs.push({l:q.h||q.sec,j})}});return `<div class="pg"><div class="run"><span>Carnet d'adresses</span><span>Sommaire</span></div><h2>Sommaire</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
+ if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(p.run[0])}</span><span>${esc(p.run[1])}</span></div><h2>${esc(p.h)}</h2>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}${folio}</div>`;
+ if(p.t==="open")return `<div class="pg open"><h1>${esc(p.city)}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}<p class="how">${esc(p.how)}</p>${folio}</div>`;
+ return `<div class="pg"><div class="run"><span>${esc(p.city)}</span><span>${esc(p.sec)}</span></div><h2>${esc(p.h||p.sec)}</h2>${p.lead?`<p class="lead">${esc(p.lead)}</p>`:""}${p.items.map(([n,a,d])=>`<div class="e"><a href="${map(n,a,p.q??p.city)}" target="_blank" rel="noopener">${esc(n)}</a><span class="ad">${esc(a)}</span><p>${esc(d)}</p></div>`).join("")}${folio}</div>`;
+}
+
+const html=P.map(page);
+const book=document.getElementById("book");
+const mq=matchMedia("(min-width: 960px)");
+let spread,leaves,pos=0; // pos = index of the page shown (right page in spread mode)
+
+function build(){
+ spread=mq.matches;
+ document.body.classList.toggle("spread",spread);
+ document.body.classList.toggle("single",!spread);
+ const n=spread?Math.ceil(P.length/2):P.length;
+ const blank=`<div class="pg"></div>`;
+ book.innerHTML=Array.from({length:n},(_,i)=>{
+  const f=spread?html[2*i]:html[i];
+  const b=spread?(html[2*i+1]??blank):blank;
+  return `<div class="leaf"><div class="face">${f}</div><div class="face back">${b}</div></div>`;
+ }).join("");
+ leaves=[...book.children];
+ show(pos,true);
+}
+
+let anim=null;
+function show(k,instant){
+ const last=P.length-1;
+ if(spread){
+  let s=Math.round(Math.max(0,Math.min(last,k))/2+.01);
+  s=Math.min(s,Math.ceil(last/2));
+  const prev=leaves.filter(l=>l.classList.contains("turned")).length;
+  pos=2*s;
+  leaves.forEach((l,i)=>{l.classList.toggle("turned",i<s)});
+  const moving=s>prev?prev:s<prev?s:-1;
+  const N=leaves.length;
+  leaves.forEach((l,i)=>{l.style.zIndex=i<s?i+1:N-i});
+  if(moving>=0&&!instant){leaves[moving].style.zIndex=800;clearTimeout(anim);anim=setTimeout(()=>leaves.forEach((l,i)=>{l.style.zIndex=i<s?i+1:N-i}),900)}
+  book.style.transform=s===0?"translateX(-25%)":2*s>last?"translateX(25%)":"none";
+  document.getElementById("count").textContent=s===0?"Couverture":2*s>last?"Fin":`${pos-1} – ${pos}`;
+  document.getElementById("prev").disabled=s===0;
+  document.getElementById("next").disabled=s>=Math.ceil(last/2);
+ }else{
+  pos=Math.max(0,Math.min(last,k));
+  const N=leaves.length;
+  leaves.forEach((l,i)=>{l.classList.toggle("turned",i<pos);l.style.zIndex=N-i});
+  book.style.transform="none";
+  document.getElementById("count").textContent=pos===0?"Couverture":pos===last?"Fin":`page ${pos}`;
+  document.getElementById("prev").disabled=pos===0;
+  document.getElementById("next").disabled=pos===last;
+ }
+ const ch=[...P.slice(0,pos+1)].reverse().find(p=>p.id);
+ if(pos>2&&ch&&location.hash!=="#"+ch.id)history.replaceState(null,"","#"+ch.id);
+}
+const next=()=>show(spread?pos+2:pos+1);
+const prev=()=>show(spread?pos-2:pos-1);
+function fromHash(){const i=P.findIndex(p=>p.id&&"#"+p.id===location.hash);return i<0?0:i}
+
+document.getElementById("next").addEventListener("click",next);
+document.getElementById("prev").addEventListener("click",prev);
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+addEventListener("hashchange",()=>show(fromHash()));
+mq.addEventListener("change",build);
+
+let sx=null,sy=0,swiped=false;
+book.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;swiped=false});
+book.addEventListener("pointerup",e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;dx<0?next():prev()}});
+book.addEventListener("click",e=>{
+ if(swiped){swiped=false;return}
+ const g=e.target.closest("[data-go]");if(g){show(+g.dataset.go);return}
+ if(e.target.closest("a,button"))return;
+ const r=book.getBoundingClientRect(),x=e.clientX-r.left;
+ if(spread)(pos===0||x>r.width/2)?next():prev();
+ else x<r.width*.3?prev():next();
+});
+addEventListener("claude:export",e=>e.detail.setRows("#book",P.flatMap(p=>(p.items||[]).map(([n,a,d])=>({Ville:p.city,Rubrique:p.h||p.sec,Adresse:n,Lieu:a,Note:d})))));
+
+pos=fromHash();
+build();
+}
+</script>
+</body>
+</html>
