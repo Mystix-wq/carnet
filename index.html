@@ -205,7 +205,16 @@ function build(){
  }).join("");
  leaves=[...book.children];
  show(pos,true);
+ fit();
 }
+function fit(){
+ book.style.height="";
+ const base=book.clientHeight;
+ const m=Math.max(0,...[...book.querySelectorAll(".pg")].map(p=>p.scrollHeight));
+ if(m>base)book.style.height=Math.ceil(m+2)+"px";
+}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fit,150)});
+document.fonts&&document.fonts.ready.then(fit);
 
 let anim=null;
 function show(k,instant){
