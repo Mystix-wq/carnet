@@ -17,6 +17,7 @@ button{font:inherit;color:inherit}
 .amp{font-family:Georgia,"Times New Roman",serif;font-style:normal;font-weight:400}
 .e p,.open p,.prose p,.pg .lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .open p.how{text-align:left}
+.prose p.mail{text-align:left;font-weight:500;margin:-.3em 0 .9em}
 :focus-visible{outline:2px solid var(--link);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -73,6 +74,13 @@ button{font:inherit;color:inherit}
 .cov h1{font-weight:400;font-size:4.1em;line-height:.92;margin:auto 0 .2em}
 .cov p{font-style:italic;margin:0;opacity:.85;font-size:1.15em}
 .cov .bot{margin-top:2.6em;display:flex;justify-content:space-between;font-size:.85em;opacity:.75}
+.cov.front{text-align:center;align-items:center;padding:14% 11% 13%}
+.cov.front .brand{opacity:.75;font-size:.9em}
+.cov.front .mid{margin:auto 0;display:flex;flex-direction:column;align-items:center}
+.cov.front .kick{font-size:1.05em;opacity:.8;display:flex;align-items:center;gap:.7em}
+.cov.front .kick::before,.cov.front .kick::after{content:"";width:2.2em;border-top:1px solid rgba(243,241,236,.5)}
+.cov.front h1{margin:.25em 0 .3em;font-size:4.3em}
+.cov.front .sub{font-style:normal;font-variant:small-caps;letter-spacing:.06em;font-size:.95em;opacity:.8}
 .cov.backc{justify-content:center;text-align:center}
 .cov.backc h1{font-size:2.4em;margin:0 0 .4em;font-style:italic}
 </style>
@@ -173,16 +181,16 @@ const P=[
  {t:"prose",run:["Carnet d'adresses","Pratique"],h:"Bon à savoir",body:[
   "La mer monte vite ici, parmi les plus fortes marées d'Europe. Avant d'aller au Grand Bé ou au Fort National, regardez les horaires sur maree.info.",
   "L'hiver, beaucoup de restaurants réduisent leurs jours d'ouverture. Un coup de téléphone avant de partir évite les mauvaises surprises.",
-  "Une question, un restaurant complet, une envie particulière ? Écrivez-nous à contact.clesetmarees@gmail.com. Bon séjour."]},
+  "Une question, un restaurant complet, une envie particulière ? Écrivez-nous :","@@contact.clesetmarees@gmail.com","Bon séjour !"]},
  {t:"backc"}
 ];
 
 function page(p,i){
  const folio=`<div class="folio">${i}</div>`;
- if(p.t==="cover")return `<div class="cov"><div class="fr"></div><small>Carnet d'adresses</small><h1>Saint-Malo</h1><p>et ses alentours</p><div class="bot"><span>Clés &amp; Marées</span><span>Hiver 2026</span></div></div>`;
+ if(p.t==="cover")return `<div class="cov front"><div class="fr"></div><small class="brand">Clés &amp; Marées</small><div class="mid"><p class="kick">Carnet d'adresses</p><h1>Saint-Malo</h1><p class="sub">Cancale · Dinan · Dinard</p></div><small class="brand">Hiver 2026 – 2027</small></div>`;
  if(p.t==="backc")return `<div class="cov backc"><div class="fr"></div><h1>Bon séjour</h1><p>Clés &amp; Marées, conciergerie à Saint-Malo</p><div class="bot" style="justify-content:center">contact.clesetmarees@gmail.com</div></div>`;
  if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:q.city,j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).name==="Pour commencer"?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:"Pour commencer",j:null,subs:[]});g.at(-1).subs.push({l:q.h||q.sec,j})}});return `<div class="pg"><div class="run"><span>Carnet d'adresses</span><span>Sommaire</span></div><h2>Sommaire</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
- if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(p.run[0])}</span><span>${esc(p.run[1])}</span></div><h2>${esc(p.h)}</h2>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}${folio}</div>`;
+ if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(p.run[0])}</span><span>${esc(p.run[1])}</span></div><h2>${esc(p.h)}</h2>${p.body.map((b,k)=>b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}${folio}</div>`;
  if(p.t==="open")return `<div class="pg open"><h1>${esc(p.city)}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}<p class="how">${esc(p.how)}</p>${folio}</div>`;
  return `<div class="pg"><div class="run"><span>${esc(p.city)}</span><span>${esc(p.sec)}</span></div><h2>${esc(p.h||p.sec)}</h2>${p.lead?`<p class="lead">${esc(p.lead)}</p>`:""}${p.items.map(([n,a,d])=>`<div class="e"><a href="${map(n,a,p.q??p.city)}" target="_blank" rel="noopener">${esc(n)}</a><span class="ad">${esc(a)}</span><p>${esc(d)}</p></div>`).join("")}${folio}</div>`;
 }
