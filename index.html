@@ -89,11 +89,13 @@ button{font:inherit;color:inherit}
 .ctrl{display:flex;align-items:center;gap:22px;padding:14px 16px 24px;color:var(--deskink)}
 .ctrl button{min-width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;color:var(--deskink)}
 .ctrl button:disabled{opacity:.3;cursor:default}
-#count{font-style:italic;font-size:15px;min-width:90px;text-align:center}
+#count{font-style:italic;font-size:15px;min-width:90px;display:flex;align-items:center;justify-content:center;gap:.35em}
+#goto{width:3.2em;height:36px;font:italic 16px Newsreader,Georgia,serif;text-align:center;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;opacity:.85;-moz-appearance:textfield}
+#goto::-webkit-inner-spin-button,#goto::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 </style>
 <nav class="ctrl" aria-label="Pages">
   <button id="prev" aria-label="Page précédente">‹</button>
-  <span id="count"></span>
+  <span id="count"><span id="pre"></span><input id="goto" type="number" inputmode="numeric" min="1" aria-label="Aller à la page"><span id="tot"></span></span>
   <button id="next" aria-label="Page suivante">›</button>
 </nav>
 
@@ -238,7 +240,7 @@ function show(k,instant){
   leaves.forEach((l,i)=>{l.style.zIndex=i<s?i+1:N-i});
   if(moving>=0&&!instant){leaves[moving].style.zIndex=800;clearTimeout(anim);anim=setTimeout(()=>leaves.forEach((l,i)=>{l.style.zIndex=i<s?i+1:N-i}),900)}
   book.style.transform=s===0?"translateX(-25%)":2*s>last?"translateX(25%)":"none";
-  document.getElementById("count").textContent=s===0?"Couverture":2*s>last?"Fin":`${pos-1} – ${pos}`;
+  setCount(s===0?null:2*s>last?last:pos-1,s===0||2*s>last?"":`– ${pos}`);
   document.getElementById("prev").disabled=s===0;
   document.getElementById("next").disabled=s>=Math.ceil(last/2);
  }else{
@@ -246,13 +248,18 @@ function show(k,instant){
   const N=leaves.length;
   leaves.forEach((l,i)=>{l.classList.toggle("turned",i<pos);l.style.zIndex=N-i});
   book.style.transform="none";
-  document.getElementById("count").textContent=pos===0?"Couverture":pos===last?"Fin":`page ${pos}`;
+  setCount(pos===0?null:pos,"");
   document.getElementById("prev").disabled=pos===0;
   document.getElementById("next").disabled=pos===last;
  }
  const ch=[...P.slice(0,pos+1)].reverse().find(p=>p.id);
  if(pos>2&&ch&&location.hash!=="#"+ch.id)history.replaceState(null,"","#"+ch.id);
 }
+function setCount(n,mid){const g=document.getElementById("goto");g.max=P.length-1;g.value=n===null?"":n;g.placeholder=n===null?"–":"";document.getElementById("pre").textContent=n===null?"Couverture ·":"page";document.getElementById("tot").textContent=`${mid} / ${P.length-1}`.trim()}
+const gotoEl=document.getElementById("goto");
+const jump=()=>{const n=parseInt(gotoEl.value,10);if(!isNaN(n))show(Math.max(0,Math.min(P.length-1,n)));gotoEl.blur()};
+gotoEl.addEventListener("change",jump);
+gotoEl.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();jump()}});
 const next=()=>show(spread?pos+2:pos+1);
 const prev=()=>show(spread?pos-2:pos-1);
 function fromHash(){const i=P.findIndex(p=>p.id&&"#"+p.id===location.hash);return i<0?0:i}
