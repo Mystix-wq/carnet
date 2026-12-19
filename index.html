@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet d'adresses Saint-Malo</title>
 <meta name="claude:search" content="Petit guide de voyage en forme de livre dont on tourne les pages, avec les bonnes adresses autour d'une location à Saint-Malo : Saint-Malo, Cancale, Dinan et Dinard. Mise en page éditoriale façon city guide imprimé, en double page sur grand écran et page par page sur téléphone, avec chapitres par ville, sommaire et adresses cliquables vers l'itinéraire.">
+<meta name="description" content="Les bonnes adresses de Saint-Malo, Cancale, Dinan et Dinard sélectionnées par Clés & Marées pour ses voyageurs : crêperies, tables, bars et balades.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clés &amp; Marées">
+<meta property="og:title" content="Carnet d'adresses · Saint-Malo et alentours">
+<meta property="og:description" content="Nos bonnes adresses à Saint-Malo, Cancale, Dinan et Dinard : crêperies, tables, bars et balades.">
+<meta property="og:url" content="https://carnet.clesetmarees.fr/">
+<meta property="og:image" content="https://carnet.clesetmarees.fr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#26313a">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
@@ -17,6 +31,7 @@ button{font:inherit;color:inherit}
 .amp{font-family:Georgia,"Times New Roman",serif;font-style:normal;font-weight:400}
 .e p,.open p,.prose p,.pg .lead{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .open p.how{text-align:left}
+.pg .sig{text-align:right;font-style:italic;color:var(--soft);margin:-.8em 0 1.1em}
 .prose p.mail{text-align:left;font-weight:500;margin:-.3em 0 .9em}
 :focus-visible{outline:2px solid var(--link);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -111,7 +126,7 @@ const P=[
   "Rien d'exhaustif, et aucun piège à touristes : des crêperies où les Malouins vont aussi, quelques bonnes tables, des bars où l'on reste plus longtemps que prévu, et ce qu'il ne faut pas manquer à Cancale, Dinan et Dinard.",
   "Les noms d'adresses sont cliquables : ils ouvrent l'itinéraire. Pour le reste, on est à un message."]},
  {t:"toc"},
- {t:"list",city:"Carnet d'adresses",sec:"Coups de cœur",h:"Mes coups de cœur",q:"",lead:"Si vous ne deviez en tester que trois, ce seraient celles-ci. Hugo",items:[
+ {t:"list",city:"Carnet d'adresses",sec:"Coups de cœur",h:"Mes coups de cœur",q:"",lead:"Les trois adresses que je recommande en premier, sans hésiter.",sig:"Hugo",items:[
   ["Doma","4 Grand Rue, intra-muros","Sans doute le plus petit resto de la ville, et l'un des plus chaleureux. Une cuisine du marché avec des goûts d'ailleurs, à prix doux. Fermé le dimanche et le lundi."],
   ["Fidelis","10 rue Jacques-Cartier, intra-muros","Au pied des remparts, la cuisine fine et de saison de Solène et Ronan Mahé. Un peu plus cher, comptez autour de 35 € le menu. Réservez."],
   ["Castor Bellux","5 rue Winston Churchill, Dinard","Une institution à Dinard depuis 1976 : pizzas généreuses, plats de bistrot, déco bariolée et ambiance de fête."]]},
@@ -194,7 +209,7 @@ function page(p,i){
  if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:q.city,j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).name==="Pour commencer"?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:"Pour commencer",j:null,subs:[]});g.at(-1).subs.push({l:q.h||q.sec,j})}});return `<div class="pg"><div class="run"><span>Carnet d'adresses</span><span>Sommaire</span></div><h2>Sommaire</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
  if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(p.run[0])}</span><span>${esc(p.run[1])}</span></div><h2>${esc(p.h)}</h2>${p.body.map((b,k)=>b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}${folio}</div>`;
  if(p.t==="open")return `<div class="pg open"><h1>${esc(p.city)}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}<p class="how">${esc(p.how)}</p>${folio}</div>`;
- return `<div class="pg"><div class="run"><span>${esc(p.city)}</span><span>${esc(p.sec)}</span></div><h2>${esc(p.h||p.sec)}</h2>${p.lead?`<p class="lead">${esc(p.lead)}</p>`:""}${p.items.map(([n,a,d])=>`<div class="e"><a href="${map(n,a,p.q??p.city)}" target="_blank" rel="noopener">${esc(n)}</a><span class="ad">${esc(a)}</span><p>${esc(d)}</p></div>`).join("")}${folio}</div>`;
+ return `<div class="pg"><div class="run"><span>${esc(p.city)}</span><span>${esc(p.sec)}</span></div><h2>${esc(p.h||p.sec)}</h2>${p.lead?`<p class="lead">${esc(p.lead)}</p>`:""}${p.sig?`<p class="sig">— ${esc(p.sig)}</p>`:""}${p.items.map(([n,a,d])=>`<div class="e"><a href="${map(n,a,p.q??p.city)}" target="_blank" rel="noopener">${esc(n)}</a><span class="ad">${esc(a)}</span><p>${esc(d)}</p></div>`).join("")}${folio}</div>`;
 }
 
 const html=P.map(page).map(h=>h.replace(/&amp;/g,'<span class="amp">&amp;</span>'));
