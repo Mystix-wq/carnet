@@ -329,7 +329,7 @@ function fromHash(){const i=P.findIndex(p=>p.id&&"#"+p.id===location.hash);retur
 
 document.getElementById("next").addEventListener("click",next);
 document.getElementById("prev").addEventListener("click",prev);
-addEventListener("keydown",e=>{if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+addEventListener("keydown",e=>{if(!document.getElementById("mapov").hidden)return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
 addEventListener("hashchange",()=>show(fromHash()));
 mq.addEventListener("change",build);
 
