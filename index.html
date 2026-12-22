@@ -104,115 +104,163 @@ button{font:inherit;color:inherit}
 .ctrl{display:flex;align-items:center;gap:22px;padding:14px 16px 24px;color:var(--deskink)}
 .ctrl button{min-width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;color:var(--deskink)}
 .ctrl button:disabled{opacity:.3;cursor:default}
+.ctrl .tb{min-width:44px;width:auto;height:36px;padding:0 .8em;border:1px solid currentColor;border-radius:18px;font:italic 15px Newsreader,Georgia,serif;opacity:.85}
+.ctrl{flex-wrap:wrap;justify-content:center}
+@media(max-width:520px){.ctrl{gap:6px!important;padding-inline:8px}.ctrl .tb{padding:0 .6em}#count{min-width:0}#goto{width:2.8em}}
+.e .tel{color:var(--soft);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.15em;white-space:nowrap}
+.e p.warn{font-style:italic;color:#8a3b2b;font-size:.9em;text-align:left;margin-top:.2em}
+#mapov{position:fixed;inset:0;z-index:2000;background:var(--desk);display:flex;flex-direction:column}
+#mapov[hidden]{display:none}
+.mhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;color:var(--deskink);font-family:Newsreader,Georgia,serif}
+.mhead strong{font-weight:500;font-size:20px;font-style:italic;color:light-dark(#1c1b19,#eee)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chips button,.mhead .tb{height:36px;padding:0 .9em;border-radius:18px;border:1px solid currentColor;background:none;cursor:pointer;font:15px Newsreader,Georgia,serif;color:var(--deskink)}
+.chips button[aria-pressed=true]{background:#26313a;color:#f3f1ec;border-color:#26313a}
+.chips i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em;vertical-align:.05em}
+#map{flex:1;min-height:0}
+#map .mnote{padding:2em;text-align:center;color:var(--deskink)}
+.leaflet-popup-content{font:15px/1.4 Newsreader,Georgia,serif;margin:12px 14px}
+.leaflet-popup-content b{font-weight:500;font-size:16px}
+.leaflet-popup-content a{color:#2b4a66}
 #count{font-style:italic;font-size:15px;min-width:90px;display:flex;align-items:center;justify-content:center;gap:.35em}
 #goto{width:3.2em;height:36px;font:italic 16px Newsreader,Georgia,serif;text-align:center;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;opacity:.85;-moz-appearance:textfield}
 #goto::-webkit-inner-spin-button,#goto::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 </style>
 <nav class="ctrl" aria-label="Pages">
+  <button id="mapb" class="tb" type="button">Plan</button>
   <button id="prev" aria-label="Page précédente">‹</button>
   <span id="count"><span id="pre"></span><input id="goto" type="number" inputmode="numeric" min="1" aria-label="Aller à la page"><span id="tot"></span></span>
   <button id="next" aria-label="Page suivante">›</button>
+  <button id="lang" class="tb" type="button">EN</button>
 </nav>
+<div id="mapov" hidden>
+  <div class="mhead"><strong id="mtitle">Plan</strong><div class="chips" id="chips"></div><button id="mclose" class="tb" type="button">Fermer</button></div>
+  <div id="map"></div>
+</div>
 
 <script>
 {
+const UI={
+ fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
+ en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",nomap:"The map could not load. Check your connection."}
+};
+let lang="fr";
+try{const s=localStorage.getItem("cm-lang");lang=s==="en"||s==="fr"?s:((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en")}catch(e){lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"}
+const T=x=>x==null?"":typeof x==="string"?x:(x[lang]??x.fr);
+const U=k=>UI[lang][k];
 const map=(n,a,c)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+a+" "+c);
+const route=ll=>"https://www.google.com/maps/dir/?api=1&destination="+ll[0]+","+ll[1];
+const tel=t=>"tel:+33"+t.replace(/\s/g,"").slice(1);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 
+const W={fr:"Fermé temporairement en ce moment : appelez avant d'y aller.",en:"Temporarily closed at the moment: call before going."};
 const P=[
  {t:"cover"},
- {t:"prose",run:["Carnet d'adresses","Avant-propos"],h:"Bienvenue",body:[
-  "Vous voilà à Saint-Malo. On a rassemblé ici les endroits qu'on conseille à nos voyageurs, ceux où l'on emmène nos amis quand ils passent nous voir.",
-  "Rien d'exhaustif, et aucun piège à touristes : des crêperies où les Malouins vont aussi, quelques bonnes tables, des bars où l'on reste plus longtemps que prévu, et ce qu'il ne faut pas manquer à Cancale, Dinan et Dinard.",
-  "Les noms d'adresses sont cliquables : ils ouvrent l'itinéraire. Pour le reste, on est à un message."]},
+ {t:"prose",run:[{fr:"Carnet d'adresses",en:"Address book"},{fr:"Avant-propos",en:"Foreword"}],h:{fr:"Bienvenue",en:"Welcome"},body:[
+  {fr:"Vous voilà à Saint-Malo. On a rassemblé ici les endroits qu'on conseille à nos voyageurs, ceux où l'on emmène nos amis quand ils passent nous voir.",en:"Welcome to Saint-Malo. Here are the places we recommend to our guests, the ones we take our own friends to when they visit."},
+  {fr:"Rien d'exhaustif, et aucun piège à touristes : des crêperies où les Malouins vont aussi, quelques bonnes tables, des bars où l'on reste plus longtemps que prévu, et ce qu'il ne faut pas manquer à Cancale, Dinan et Dinard.",en:"Nothing exhaustive and no tourist traps: crêperies the locals go to, a few good restaurants, bars where you stay longer than planned, and the highlights of Cancale, Dinan and Dinard."},
+  {fr:"Les noms d'adresses ouvrent l'itinéraire, les numéros appellent directement, et le bouton Plan, en bas, montre tout sur une carte.",en:"Place names open directions, phone numbers call directly, and the Map button at the bottom shows everything on a map."}]},
  {t:"toc"},
- {t:"list",city:"Carnet d'adresses",sec:"Coups de cœur",h:"Mes coups de cœur",q:"",lead:"Les trois adresses que je recommande en premier, sans hésiter.",sig:"Hugo",items:[
-  ["Doma","4 Grand Rue, intra-muros","Sans doute le plus petit resto de la ville, et l'un des plus chaleureux. Une cuisine du marché avec des goûts d'ailleurs, à prix doux. Fermé le dimanche et le lundi."],
-  ["Fidelis","10 rue Jacques-Cartier, intra-muros","Au pied des remparts, la cuisine fine et de saison de Solène et Ronan Mahé. Un peu plus cher, comptez autour de 35 € le menu. Réservez."],
-  ["Castor Bellux","5 rue Winston Churchill, Dinard","Une institution à Dinard depuis 1976 : pizzas généreuses, plats de bistrot, déco bariolée et ambiance de fête."]]},
- {t:"list",city:"Cette saison",sec:"Hiver 2026–2027",h:"Cet hiver",q:"",lead:"Saint-Malo hors saison, c'est la ville pour soi, et la mer à son plus fort.",items:[
-  ["Le marché de Noël","Esplanade Saint-Vincent, Saint-Malo","Chalets, vin chaud et artisanat breton au pied des remparts, jusqu'au début janvier."],
-  ["Les Thermes Marins","100 boulevard Hébert, Saint-Malo","Face à la plage du Sillon : bassin d'eau de mer chauffée, hammam, sauna et parcours Aquatonic. Parfait pour une journée grise. Réservez avant."],
-  ["L'intra-muros à votre rythme","Office de tourisme, esplanade Saint-Vincent, Saint-Malo","Demandez le plan de visite « Suivez le guide » et faites le tour de la vieille ville sans la foule de l'été."],
-  ["Le Grand Aquarium","Rue du Général Patton, Saint-Malo","Le bon plan des jours de pluie, surtout avec des enfants."]]},
- {t:"open",id:"saint-malo",city:"Saint-Malo",body:["La cité corsaire se visite à pied. Derrière les remparts, l'intra-muros concentre l'essentiel : ruelles de granit, crêperies, et la mer qui frappe les murs aux grandes marées.","Quand la foule devient trop dense, Saint-Servan est à dix minutes, plus calme, autour du port Solidor."],how:"Vous y êtes."},
- {t:"list",city:"Saint-Malo",sec:"Crêperies",items:[
-  ["La Touline","6 place de la Poissonnerie","Une maison familiale, un patron adorable et des prix doux pour l'intra-muros."],
-  ["Crêperie la Brigantine","13 rue de Dinan","La valeur sûre. Même un samedi d'été, le service tient le rythme."],
-  ["Crêperie Grain Noir","Face à la Halle au Blé","Reprise par un père et son fils, toujours aussi régulière."],
-  ["Le Comptoir Breizh Café","6 rue de l'Orme","La crêpe revisitée, avec des produits soignés."]]},
- {t:"list",city:"Saint-Malo",sec:"Crêperies",h:"… et avec vue",items:[
-  ["Le Petit Crêpier","6 rue Sainte-Barbe","Des galettes qu'on ne trouve pas ailleurs."],
-  ["Crêperie Solidor","Quai Solidor, Saint-Servan","Face au petit port de plaisance, loin de l'agitation."],
-  ["Le Corps de Garde","3 montée Notre-Dame","Perché sur les remparts. On y monte pour le coucher de soleil, plus que pour les crêpes."]]},
- {t:"list",city:"Saint-Malo",sec:"Tables",items:[
-  ["L'Amiral","Gare maritime de la Bourse","Poissons et fruits de mer face à la baie. Beaucoup de Malouins en salle."],
-  ["Le Cambusier","Intra-muros","Une cuisine de saison qui mêle terre et mer, et une belle cave."],
-  ["Bistrot Autour du Beurre","7 rue de l'Orme","Le bistrot de la famille Bordier, où tout tourne autour de leurs beurres. Comptez 32 à 62 € par personne. La boutique, juste à côté, permet d'en ramener."],
-  ["Méson Chalut","8 rue de la Corne-de-Cerf","La table des grandes occasions."]]},
- {t:"list",city:"Saint-Malo",sec:"Bistrots",h:"Bistrots & adresses décontractées",lead:"Pour bien manger sans chichis, dans une ambiance détendue.",items:[
-  ["Le Bistrot de Jean","6 rue de la Corne-de-Cerf","Un vrai bistrot de quartier, à l'écart du flux touristique. Ardoise courte, desserts maison, beaux vins de Loire."],
-  ["Les Filous","17 rue de Toulouse, intra-muros","Tapas à partager et poisson bien cuisiné, dans une ambiance détendue. Comptez 30 à 40 € par personne."],
-  ["Mucho Gusto","84 boulevard Chateaubriand","Le mexicain de Saint-Malo : tacos, birria, nachos à partager et cocktails à la tequila, pour un prix correct. Fermé le lundi et le mardi."]]},
- {t:"list",city:"Saint-Malo",sec:"Boire un verre",items:[
-  ["Bar L'Aviso","Intra-muros","On a l'impression d'arriver à une soirée chez des amis. Longue carte de bières."],
-  ["Le Cunningham","Port des Bas-Sablons","Un décor de bateau en bois et le port en contrebas."],
-  ["Café Cancalais","1 quai Solidor, Saint-Servan","Une institution du quartier, pour un dernier verre au bord de l'eau."]]},
- {t:"list",city:"Saint-Malo",sec:"À voir, à faire",items:[
-  ["Le tour des remparts","Intra-muros","Deux kilomètres au-dessus des plages et des îlots. Idéal en fin de journée."],
-  ["Le Grand Bé","Depuis la plage de Bon-Secours","Accessible à pied à marée basse. Chateaubriand y est enterré, face au large. Le Fort National se visite de la même façon."],
-  ["La piscine de Bon-Secours","Plage de Bon-Secours","Un bassin d'eau de mer des années 1930, avec ses plongeoirs."],
-  ["Le Sillon","Chaussée du Sillon","Trois kilomètres de plage entre l'intra-muros et Rochebonne, pour marcher face au vent."]]},
- {t:"open",id:"cancale",city:"Cancale",body:["Un port de pêcheurs tourné vers la baie du Mont-Saint-Michel, et des parcs à huîtres qui se découvrent à marée basse.","On vient pour une douzaine mangée sur la cale, puis on monte sur le sentier des Douaniers pour la vue."],how:"À vingt minutes en voiture."},
- {t:"list",city:"Cancale",sec:"À voir, à faire",items:[
-  ["La Pointe du Grouin","Pointe du Grouin, Cancale","Un promontoire à près de 50 m au-dessus de la mer : le Mont-Saint-Michel d'un côté, le Cap Fréhel de l'autre, les îles Chausey au large."],
-  ["Le sentier des Douaniers","Pointe des Crolles, port de la Houle","Le kilomètre 0 du GR34. Sept kilomètres de criques jusqu'à la Pointe du Grouin, sans difficulté."],
-  ["La Ferme Marine","Ferme Marine, Cancale","Une visite guidée d'environ 1 h 15 pour tout comprendre de l'élevage des huîtres. Horaires réduits hors saison, appelez avant."],
-  ["Les Laveuses d'huîtres","Place de l'église Saint-Méen","La statue en bronze des femmes qui lavaient les huîtres à la main pendant que les hommes étaient en mer."]]},
- {t:"list",city:"Cancale",sec:"À table",items:[
-  ["Le marché aux huîtres","Rue des Parcs, port de la Houle","Ouvert tous les jours, de 9 h 30 à 17 h 30 environ. On achète aux producteurs, on mange sur les marches et on jette les coquilles sur la grève. Le matin, c'est plus tranquille."],
-  ["L'Atelier de l'Huître","Port de la Houle","Pour les huîtres, mais assis."],
-  ["La Table Breizh Café","Port de la Houle","Cuisine bretonne aux accents japonais, pour un beau dîner."]]},
- {t:"open",id:"dinan",city:"Dinan",body:["Une ville médiévale restée presque intacte, au-dessus de la Rance. Tout part de la rue du Jerzual, pavée, bordée de maisons à colombages, qui descend jusqu'au port.","La descente est belle, la remontée plus sportive : prévoyez de bonnes chaussures."],how:"À trente minutes en voiture, ou une heure par le bus 10."},
- {t:"list",city:"Dinan",sec:"À voir, à faire",items:[
-  ["Le château de Dinan","Rue du Château, Dinan","L'ancienne résidence des ducs de Bretagne, du XIVe siècle. Belle vue depuis la terrasse, et les remparts du XIIIe tout autour de la ville."],
-  ["La tour de l'Horloge","Rue de l'Horloge, Dinan","Le beffroi du XVe siècle, avec sa cloche offerte par Anne de Bretagne. Se visite surtout en saison."],
-  ["Le jardin anglais","Derrière la basilique Saint-Sauveur","La vue sur le viaduc et le port. La basilique abrite le cœur de Du Guesclin."],
-  ["Le chemin de halage jusqu'à Léhon","Port de Dinan","Deux kilomètres à pied le long de la Rance jusqu'au village de Léhon et son abbaye."],
-  ["Le marché du jeudi","Place Du Guesclin, Dinan","Le grand marché de la semaine, tous les jeudis matin."]]},
- {t:"list",city:"Dinan",sec:"À table",items:[
-  ["Crêperie Ahna","7 rue de la Poissonnerie","Quatre générations de crêpiers. Comptez une quinzaine d'euros."],
-  ["Crêperie du Roy","15 rue de la Lainerie","La plus ancienne crêperie de la ville."],
-  ["La Fontaine du Jerzual","21 bis rue du Jerzual","Une terrasse dans la rue, une cheminée l'hiver. Mieux vaut réserver."],
-  ["Auberge des Terres Neuvas","25 rue du Quai","Au bord de l'eau, sur le port. Pile, au numéro 13, est juste à côté."]]},
- {t:"open",id:"dinard",city:"Dinard",body:["De l'autre côté de l'estuaire, la station Belle Époque : villas, jardins, et la promenade du Clair de Lune, illuminée les soirs d'été.","Finissez à la plage de l'Écluse, d'où l'on a la plus belle vue sur Saint-Malo."],how:"À quinze minutes en voiture, ou en bus (lignes 14 et 16 depuis la gare de Saint-Malo). Le bateau-bus ne reprend qu'en avril."},
- {t:"list",city:"Dinard",sec:"À voir, à faire",items:[
-  ["La promenade du Clair de Lune","Promenade du Clair de Lune, Dinard","Le long de la mer, entre jardins, palmiers et villas, de la pointe du Moulinet à la plage du Prieuré."],
-  ["La pointe du Moulinet","Pointe du Moulinet, Dinard","Les grandes villas néogothiques et la vue sur Saint-Malo et l'île de Cézembre."],
-  ["Les villas Belle Époque","Pointe de la Malouine, Dinard","Près de 400 villas protégées. L'office de tourisme propose des circuits à pied pour les découvrir."],
-  ["Les halles du marché","Halles de la Concorde, Dinard","Un des plus grands marchés de la région, tous les matins sous la verrière."]]},
- {t:"list",city:"Dinard",sec:"À table",lead:"Et bien sûr le Castor Bellux, dans nos coups de cœur.",items:[
-  ["Le Marégraphe","Dinard","Une crêperie contemporaine et sa terrasse ombragée. Réservez."],
-  ["Crêperie Chez le Sarrazin","Dinard","Simple, généreuse, très appréciée."],
-  ["La Passerelle du Clair de Lune","Promenade du Clair de Lune","Une cuisine de bistrot créative, que les Dinardais connaissent bien."]]},
- {t:"prose",run:["Carnet d'adresses","Pratique"],h:"Bon à savoir",body:[
-  "La mer monte vite ici, parmi les plus fortes marées d'Europe. Avant d'aller au Grand Bé ou au Fort National, regardez les horaires sur maree.info.",
-  "L'hiver, beaucoup de restaurants réduisent leurs jours d'ouverture. Un coup de téléphone avant de partir évite les mauvaises surprises.",
-  "Une question, un restaurant complet, une envie particulière ? Écrivez-nous :","@@contact.clesetmarees@gmail.com","Bon séjour !"]},
+ {t:"list",city:{fr:"Carnet d'adresses",en:"Address book"},sec:{fr:"Coups de cœur",en:"Favourites"},h:{fr:"Mes coups de cœur",en:"My favourites"},q:"",lead:{fr:"Les trois adresses que je recommande en premier, sans hésiter.",en:"The three places I recommend first, without hesitation."},sig:"Hugo",items:[
+  ["Doma","4 Grand Rue, Saint-Malo",{fr:"Sans doute le plus petit resto de la ville, et l'un des plus chaleureux. Une cuisine du marché avec des goûts d'ailleurs, à prix doux. Réservez.",en:"Probably the smallest restaurant in town, and one of the warmest. Market cooking with flavours from elsewhere, at gentle prices. Book ahead."},"02 99 40 97 52",[48.64902,-2.02435],"eat"],
+  ["Fidelis","10 rue Jacques-Cartier, Saint-Malo",{fr:"Au pied des remparts, la cuisine fine et de saison de Solène et Ronan Mahé. Un peu plus cher, comptez autour de 35 € le menu. Réservez.",en:"At the foot of the ramparts, refined seasonal cooking by Solène and Ronan Mahé. A little pricier, around €35 for the set menu. Book ahead."},"02 99 40 97 27",[48.65005,-2.02344],"eat"],
+  ["Castor Bellux","5 rue Winston Churchill, Dinard",{fr:"Une institution à Dinard depuis 1976 : pizzas généreuses, plats de bistrot, déco bariolée et ambiance de fête.",en:"A Dinard institution since 1976: generous pizzas, bistro dishes, colourful decor and a party atmosphere."},"02 99 46 25 72",[48.63477,-2.05264],"eat"]]},
+ {t:"list",city:{fr:"Cette saison",en:"This season"},sec:{fr:"Hiver 2026–2027",en:"Winter 2026–2027"},h:{fr:"Cet hiver",en:"This winter"},q:"",lead:{fr:"Saint-Malo hors saison, c'est la ville pour soi, et la mer à son plus fort.",en:"Off-season Saint-Malo means the town to yourself, and the sea at its wildest."},items:[
+  [{fr:"Le marché de Noël",en:"The Christmas market"},"Esplanade Saint-Vincent, Saint-Malo",{fr:"Chalets, vin chaud et artisanat breton au pied des remparts, jusqu'au début janvier.",en:"Chalets, mulled wine and Breton crafts below the ramparts, until early January."},"",[48.6509,-2.0219],"see"],
+  ["Les Thermes Marins","100 boulevard Hébert, Saint-Malo",{fr:"Face à la plage du Sillon : bassin d'eau de mer chauffée, hammam, sauna et parcours Aquatonic. Parfait pour une journée grise. Réservez avant.",en:"Facing Sillon beach: heated seawater pool, hammam, sauna and the Aquatonic circuit. Perfect for a grey day. Book ahead."},"02 99 40 75 00",[48.65794,-1.99952],"see"],
+  [{fr:"L'intra-muros à votre rythme",en:"The old town at your own pace"},"Office de tourisme, esplanade Saint-Vincent, Saint-Malo",{fr:"Demandez le plan de visite « Suivez le guide » et faites le tour de la vieille ville sans la foule de l'été.",en:"Ask for the “Suivez le guide” walking map and explore the old town without the summer crowds."},"02 99 56 66 99",[48.65099,-2.02167],"see"],
+  ["Le Grand Aquarium","Rue du Général Patton, Saint-Malo",{fr:"Le bon plan des jours de pluie, surtout avec des enfants.",en:"The go-to on rainy days, especially with children."},"02 99 21 19 00",[48.61946,-1.99451],"see"]]},
+ {t:"open",id:"saint-malo",city:"Saint-Malo",body:[
+  {fr:"La cité corsaire se visite à pied. Derrière les remparts, l'intra-muros concentre l'essentiel : ruelles de granit, crêperies, et la mer qui frappe les murs aux grandes marées.",en:"The corsair city is best explored on foot. Inside the ramparts, the old town has it all: granite lanes, crêperies, and the sea crashing against the walls at high tide."},
+  {fr:"Quand la foule devient trop dense, Saint-Servan est à dix minutes, plus calme, autour du port Solidor.",en:"When it gets crowded, Saint-Servan is ten minutes away, quieter, around the Solidor harbour."}],how:{fr:"Vous y êtes.",en:"You are here."}},
+ {t:"list",city:"Saint-Malo",sec:{fr:"Crêperies",en:"Crêperies"},items:[
+  ["La Touline","6 place de la Poissonnerie",{fr:"Une maison familiale, un patron adorable et des prix doux pour l'intra-muros.",en:"A family-run place, a lovely owner and fair prices for the old town."},"02 99 40 10 98",[48.64989,-2.02423],"eat"],
+  ["Crêperie la Brigantine","13 rue de Dinan",{fr:"La valeur sûre. Même un samedi d'été, le service tient le rythme.",en:"A safe bet. Even on a summer Saturday, the service keeps up."},"02 99 56 82 82",[48.6471,-2.02647],"eat"],
+  ["Crêperie Grain Noir","16 rue de la Herse",{fr:"Face à la Halle au Blé, reprise par un père et son fils, toujours aussi régulière.",en:"Opposite the Halle au Blé, run by a father and son, consistently good."},"02 23 17 56 79",[48.64814,-2.02477],"eat"],
+  ["Le Comptoir Breizh Café","6 rue de l'Orme",{fr:"La crêpe revisitée, avec des produits soignés.",en:"The crêpe reinvented, with carefully chosen produce."},"02 99 56 96 08",[48.64812,-2.02506],"eat"]]},
+ {t:"list",city:"Saint-Malo",sec:{fr:"Crêperies",en:"Crêperies"},h:{fr:"… et avec vue",en:"… with a view"},items:[
+  ["Le Petit Crêpier","6 rue Sainte-Barbe",{fr:"Des galettes qu'on ne trouve pas ailleurs. Ouvert surtout le midi.",en:"Galettes you won't find elsewhere. Mostly open at lunchtime."},"02 99 40 93 19",[48.6498,-2.02391],"eat"],
+  ["Crêperie Solid'Or","7 esplanade du Commandant Menguy, Saint-Servan",{fr:"Face au petit port de plaisance, loin de l'agitation.",en:"Facing the little marina, away from the bustle."},"02 99 81 64 53",[48.63533,-2.023],"eat"],
+  ["Le Corps de Garde","3 montée Notre-Dame",{fr:"Perché sur les remparts. On y monte pour le coucher de soleil, plus que pour les crêpes.",en:"Perched on the ramparts. You go up for the sunset more than for the crêpes."},"02 99 40 91 46",[48.64906,-2.02826],"eat"]]},
+ {t:"list",city:"Saint-Malo",sec:{fr:"Tables",en:"Restaurants"},items:[
+  ["L'Amiral","Gare maritime de la Bourse",{fr:"Poissons et fruits de mer face à la baie. Beaucoup de Malouins en salle.",en:"Fish and seafood facing the bay. Plenty of locals in the dining room."},"02 23 15 61 65",[48.64454,-2.02496],"eat"],
+  ["Le Cambusier","6 rue des Cordiers",{fr:"Une cuisine de saison qui mêle terre et mer, et une belle cave.",en:"Seasonal surf-and-turf cooking and a fine wine list."},"02 99 20 18 42",[48.64782,-2.02444],"eat"],
+  ["Bistrot Autour du Beurre","7 rue de l'Orme",{fr:"Le bistrot de la famille Bordier, où tout tourne autour de leurs beurres. Comptez 32 à 62 € par personne. La boutique, juste à côté, permet d'en ramener.",en:"The Bordier family's bistro, where everything revolves around their butters. Around €32–62 per person. Their shop next door lets you take some home."},"02 23 18 25 81",[48.64816,-2.02511],"eat"],
+  ["Méson Chalut","8 rue de la Corne-de-Cerf",{fr:"La table des grandes occasions.",en:"The place for a special occasion."},"02 99 56 71 58",[48.65039,-2.02488],"eat"]]},
+ {t:"list",city:"Saint-Malo",sec:{fr:"Bistrots",en:"Bistros"},h:{fr:"Bistrots & adresses décontractées",en:"Bistros & laid-back spots"},lead:{fr:"Pour bien manger sans chichis, dans une ambiance détendue.",en:"Good food, no fuss, relaxed atmosphere."},items:[
+  ["Le Bistrot de Jean","6 rue de la Corne-de-Cerf",{fr:"Un vrai bistrot de quartier, à l'écart du flux touristique. Ardoise courte, desserts maison, beaux vins de Loire.",en:"A true neighbourhood bistro, away from the tourist flow. Short menu, homemade desserts, good Loire wines."},"02 99 40 98 68",[48.65034,-2.02492],"eat"],
+  ["Les Filous","17 rue de Toulouse",{fr:"Tapas à partager et poisson bien cuisiné, dans une ambiance détendue. Comptez 30 à 40 € par personne.",en:"Sharing tapas and well-cooked fish in a relaxed setting. Around €30–40 per person."},"06 36 43 76 36",[48.64678,-2.02611],"eat"],
+  ["Mucho Gusto","84 boulevard Chateaubriand",{fr:"Le mexicain de Saint-Malo : tacos, birria, nachos à partager et cocktails à la tequila, pour un prix correct.",en:"Saint-Malo's Mexican spot: tacos, birria, sharing nachos and tequila cocktails, at a fair price."},"02 23 18 39 69",[48.65789,-1.99614],"eat",W]]},
+ {t:"list",city:"Saint-Malo",sec:{fr:"Boire un verre",en:"Drinks"},items:[
+  ["Bar L'Aviso","12 rue du Point du Jour",{fr:"On a l'impression d'arriver à une soirée chez des amis. Longue carte de bières. Ouvert le soir.",en:"Feels like walking into a party at a friend's place. Long beer list. Open in the evening."},"",[48.64878,-2.02718],"drink"],
+  ["Le Cancalais","1 quai Solidor, Saint-Servan",{fr:"Une institution du quartier, pour un dernier verre au bord de l'eau.",en:"A neighbourhood institution for a last drink by the water."},"02 99 81 15 79",[48.63535,-2.02278],"drink"]]},
+ {t:"list",city:"Saint-Malo",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
+  [{fr:"Le tour des remparts",en:"The ramparts walk"},{fr:"Intra-muros",en:"Old town"},{fr:"Deux kilomètres au-dessus des plages et des îlots. Idéal en fin de journée.",en:"Two kilometres above the beaches and islets. Best in the late afternoon."},"",[48.6495,-2.0262],"see"],
+  ["Le Grand Bé",{fr:"Depuis la plage de Bon-Secours",en:"From Bon-Secours beach"},{fr:"Accessible à pied à marée basse. Chateaubriand y est enterré, face au large. Le Fort National se visite de la même façon.",en:"Reachable on foot at low tide only. Chateaubriand is buried there, facing the open sea. Fort National works the same way."},"",[48.6533,-2.0308],"see"],
+  [{fr:"La piscine de Bon-Secours",en:"Bon-Secours sea pool"},{fr:"Plage de Bon-Secours",en:"Bon-Secours beach"},{fr:"Un bassin d'eau de mer des années 1930, avec ses plongeoirs.",en:"A 1930s seawater pool with diving boards."},"",[48.64834,-2.03014],"see"],
+  ["Le Sillon",{fr:"Chaussée du Sillon",en:"Chaussée du Sillon"},{fr:"Trois kilomètres de plage entre l'intra-muros et Rochebonne, pour marcher face au vent.",en:"Three kilometres of beach between the old town and Rochebonne, for a windswept walk."},"",[48.6565,-2.0085],"see"]]},
+ {t:"open",id:"cancale",city:"Cancale",body:[
+  {fr:"Un port de pêcheurs tourné vers la baie du Mont-Saint-Michel, et des parcs à huîtres qui se découvrent à marée basse.",en:"A fishing port facing the bay of Mont-Saint-Michel, with oyster beds revealed at low tide."},
+  {fr:"On vient pour une douzaine mangée sur la cale, puis on monte sur le sentier des Douaniers pour la vue.",en:"Come for a dozen oysters eaten on the slipway, then climb the coastal path for the view."}],how:{fr:"À vingt minutes en voiture.",en:"Twenty minutes by car."}},
+ {t:"list",city:"Cancale",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
+  [{fr:"La Pointe du Grouin",en:"Pointe du Grouin"},"Pointe du Grouin, Cancale",{fr:"Un promontoire à près de 50 m au-dessus de la mer : le Mont-Saint-Michel d'un côté, le Cap Fréhel de l'autre, les îles Chausey au large.",en:"A headland almost 50 m above the sea: Mont-Saint-Michel on one side, Cap Fréhel on the other, the Chausey islands offshore."},"",[48.7106,-1.8413],"see"],
+  [{fr:"Le sentier des Douaniers",en:"The coastal path (GR34)"},{fr:"Pointe des Crolles, port de la Houle",en:"Pointe des Crolles, La Houle harbour"},{fr:"Le kilomètre 0 du GR34. Sept kilomètres de criques jusqu'à la Pointe du Grouin, sans difficulté.",en:"Kilometre 0 of the GR34. Seven easy kilometres of coves to Pointe du Grouin."},"",[48.6745,-1.8525],"see"],
+  [{fr:"La Ferme Marine",en:"La Ferme Marine (oyster farm)"},"L'Aurore, Cancale",{fr:"Une visite guidée d'environ 1 h 15 pour tout comprendre de l'élevage des huîtres.",en:"A guided tour of about 1 h 15 explaining how oysters are farmed."},"02 99 89 69 99",[48.66162,-1.86591],"see",W],
+  [{fr:"Les Laveuses d'huîtres",en:"The Oyster Washers statue"},"Place de la République, Cancale",{fr:"La statue des femmes qui lavaient les huîtres à la main pendant que les hommes étaient en mer.",en:"The statue of the women who washed oysters by hand while the men were at sea."},"",[48.67572,-1.85166],"see"]]},
+ {t:"list",city:"Cancale",sec:{fr:"À table",en:"Where to eat"},items:[
+  [{fr:"Le marché aux huîtres",en:"The oyster market"},{fr:"Au bout du port de la Houle",en:"End of La Houle harbour"},{fr:"Ouvert tous les jours en journée. On achète aux producteurs, on mange sur les marches et on jette les coquilles sur la grève. Le matin, c'est plus tranquille.",en:"Open daily during the day. Buy from the farmers, eat on the steps and toss the shells on the shore. Quieter in the morning."},"",[48.67066,-1.8514],"eat"],
+  ["L'Atelier de l'Huître","15 quai Gambetta, Cancale",{fr:"Pour les huîtres, mais assis.",en:"For oysters, sitting down."},"02 23 15 13 76",[48.67119,-1.85458],"eat"],
+  ["La Table Breizh Café","7 quai Amiral Thomas, Cancale",{fr:"Cuisine bretonne aux accents japonais, pour un beau dîner.",en:"Breton cooking with Japanese touches, for a special dinner."},"02 99 89 56 46",[48.67096,-1.85176],"eat"]]},
+ {t:"open",id:"dinan",city:"Dinan",body:[
+  {fr:"Une ville médiévale restée presque intacte, au-dessus de la Rance. Tout part de la rue du Jerzual, pavée, bordée de maisons à colombages, qui descend jusqu'au port.",en:"A medieval town almost untouched, above the Rance river. It all starts on rue du Jerzual, a cobbled lane of half-timbered houses leading down to the port."},
+  {fr:"La descente est belle, la remontée plus sportive : prévoyez de bonnes chaussures.",en:"The way down is lovely, the way back up is a workout: wear good shoes."}],how:{fr:"À trente minutes en voiture, ou une heure par le bus 10.",en:"Thirty minutes by car, or an hour on bus 10."}},
+ {t:"list",city:"Dinan",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
+  [{fr:"Le château de Dinan",en:"Dinan castle"},"Rue du Château, Dinan",{fr:"L'ancienne résidence des ducs de Bretagne, du XIVe siècle, et les remparts tout autour de la ville. Horaires réduits l'hiver.",en:"The 14th-century residence of the Dukes of Brittany, and the ramparts around the town. Reduced hours in winter."},"02 96 39 45 20",[48.45023,-2.04481],"see"],
+  [{fr:"La tour de l'Horloge",en:"The Clock Tower"},"23 rue de l'Horloge, Dinan",{fr:"Le beffroi du XVe siècle, avec sa cloche offerte par Anne de Bretagne. Se visite surtout en saison.",en:"The 15th-century belfry, with its bell given by Anne of Brittany. Mostly open in season."},"",[48.45321,-2.04349],"see"],
+  [{fr:"Le jardin anglais",en:"The English garden"},"Rue Chauffepieds, Dinan",{fr:"La vue sur le viaduc et le port. La basilique Saint-Sauveur, juste à côté, abrite le cœur de Du Guesclin.",en:"Views over the viaduct and the port. Saint-Sauveur basilica next door holds Du Guesclin's heart."},"",[48.45365,-2.04067],"see"],
+  [{fr:"Le chemin de halage jusqu'à Léhon",en:"Towpath to Léhon"},{fr:"Port de Dinan",en:"Dinan port"},{fr:"Deux kilomètres à pied le long de la Rance jusqu'au village de Léhon et son abbaye.",en:"A two-kilometre walk along the Rance to the village of Léhon and its abbey."},"",[48.4572,-2.0382],"see"],
+  [{fr:"Le marché du jeudi",en:"Thursday market"},"Place Du Guesclin, Dinan",{fr:"Le grand marché de la semaine, tous les jeudis matin.",en:"The big weekly market, every Thursday morning."},"",[48.4536,-2.0459],"see"]]},
+ {t:"list",city:"Dinan",sec:{fr:"À table",en:"Where to eat"},items:[
+  ["Crêperie Ahna","7 rue de la Poissonnerie, Dinan",{fr:"Quatre générations de crêpiers. Comptez une quinzaine d'euros.",en:"Four generations of crêpe makers. Around €15."},"02 96 39 09 13",[48.45401,-2.04367],"eat"],
+  ["Crêperie du Roy","15 rue de la Lainerie, Dinan",{fr:"La plus ancienne crêperie de la ville.",en:"The oldest crêperie in town."},"02 96 39 29 72",[48.45423,-2.04423],"eat"],
+  ["La Fontaine du Jerzual","21 rue du Jerzual, Dinan",{fr:"Une terrasse dans la rue, une cheminée l'hiver. Mieux vaut réserver.",en:"A terrace on the lane, a fireplace in winter. Booking recommended."},"02 96 85 45 33",[48.45463,-2.04218],"eat",W],
+  ["Auberge des Terre-Neuvas","25 rue du Quai, Dinan",{fr:"Au bord de l'eau, sur le port.",en:"By the water, on the port."},"02 96 39 86 45",[48.45739,-2.03794],"eat",W]]},
+ {t:"open",id:"dinard",city:"Dinard",body:[
+  {fr:"De l'autre côté de l'estuaire, la station Belle Époque : villas, jardins, et la promenade du Clair de Lune, illuminée les soirs d'été.",en:"Across the estuary, the Belle Époque resort: villas, gardens and the Clair de Lune promenade, lit up on summer evenings."},
+  {fr:"Finissez à la plage de l'Écluse, d'où l'on a la plus belle vue sur Saint-Malo.",en:"End at Écluse beach, with the best view of Saint-Malo."}],how:{fr:"À quinze minutes en voiture, ou en bus (lignes 14 et 16 depuis la gare de Saint-Malo). Le bateau-bus ne reprend qu'en avril.",en:"Fifteen minutes by car, or by bus (lines 14 and 16 from Saint-Malo station). The sea bus only runs again from April."}},
+ {t:"list",city:"Dinard",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
+  [{fr:"La promenade du Clair de Lune",en:"Clair de Lune promenade"},"Promenade du Clair de Lune, Dinard",{fr:"Le long de la mer, entre jardins, palmiers et villas, de la pointe du Moulinet à la plage du Prieuré.",en:"Along the sea, between gardens, palm trees and villas, from Pointe du Moulinet to Prieuré beach."},"",[48.6345,-2.0505],"see"],
+  [{fr:"La pointe du Moulinet",en:"Pointe du Moulinet"},"Pointe du Moulinet, Dinard",{fr:"Les grandes villas néogothiques et la vue sur Saint-Malo et l'île de Cézembre.",en:"Grand neo-Gothic villas and views of Saint-Malo and Cézembre island."},"",[48.6403,-2.0592],"see"],
+  [{fr:"Les villas Belle Époque",en:"Belle Époque villas"},"Pointe de la Malouine, Dinard",{fr:"Près de 400 villas protégées. L'office de tourisme propose des circuits à pied pour les découvrir.",en:"Nearly 400 protected villas. The tourist office offers walking trails to discover them."},"",[48.6418,-2.0648],"see"],
+  [{fr:"Les halles du marché",en:"The covered market"},"3 rue de Verdun, Dinard",{fr:"Un des plus grands marchés de la région, tous les matins sauf le lundi.",en:"One of the biggest markets in the area, every morning except Monday."},"",[48.63203,-2.05835],"see"]]},
+ {t:"list",city:"Dinard",sec:{fr:"À table",en:"Where to eat"},lead:{fr:"Et bien sûr le Castor Bellux, dans nos coups de cœur.",en:"And of course Castor Bellux, among our favourites."},items:[
+  ["Crêperie Chez le Sarrazin","5 avenue Édouard VII, Dinard",{fr:"Simple, généreuse, très appréciée.",en:"Simple, generous and very popular."},"02 99 46 94 34",[48.63326,-2.05787],"eat"],
+  ["La Passerelle du Clair de Lune","3 avenue George V, Dinard",{fr:"Une cuisine de bistrot créative, que les Dinardais connaissent bien.",en:"Creative bistro cooking, well known to locals."},"02 99 16 97 37",[48.63588,-2.04895],"eat",W]]},
+ {t:"prose",run:[{fr:"Carnet d'adresses",en:"Address book"},{fr:"Pratique",en:"Practical"}],h:{fr:"Bon à savoir",en:"Good to know"},body:[
+  {fr:"La mer monte vite ici, parmi les plus fortes marées d'Europe. Avant d'aller au Grand Bé ou au Fort National, regardez les horaires sur maree.info.",en:"The tide comes in fast here, among the strongest in Europe. Before walking to Grand Bé or Fort National, check the tide times on maree.info."},
+  {fr:"L'hiver, beaucoup de restaurants réduisent leurs jours d'ouverture. Un coup de téléphone avant de partir évite les mauvaises surprises.",en:"In winter, many restaurants open fewer days. A quick call before going saves disappointment."},
+  {fr:"Une question, un restaurant complet, une envie particulière ? Écrivez-nous :",en:"A question, a fully booked restaurant, a special request? Write to us:"},"@@contact.clesetmarees@gmail.com",{fr:"Bon séjour !",en:"Enjoy your stay!"}]},
  {t:"backc"}
 ];
 
+function entry(it,city){
+ const [n,a,d,t,ll,k,w]=it;
+ const nm=T(n),ad=T(a);
+ return `<div class="e"><a href="${map(nm,ad,city)}" target="_blank" rel="noopener">${esc(nm)}</a><span class="ad">${esc(ad)}${t?` · <a class="tel" href="${tel(t)}" aria-label="${U("call")} ${esc(nm)}">${esc(t)}</a>`:""}</span><p>${esc(T(d))}</p>${w?`<p class="warn">${esc(T(w))}</p>`:""}</div>`;
+}
 function page(p,i){
  const folio=`<div class="folio">${i}</div>`;
- if(p.t==="cover")return `<div class="cov front"><div class="fr"></div><small class="brand">Clés &amp; Marées</small><div class="mid"><p class="kick">Carnet d'adresses</p><h1>Saint-Malo</h1><p class="sub">Cancale · Dinan · Dinard</p></div><small class="brand">Hiver 2026 – 2027</small></div>`;
- if(p.t==="backc")return `<div class="cov backc"><div class="fr"></div><h1>Bon séjour</h1><p>Clés &amp; Marées, conciergerie à Saint-Malo</p><div class="bot" style="justify-content:center">contact.clesetmarees@gmail.com</div></div>`;
- if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:q.city,j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).name==="Pour commencer"?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:"Pour commencer",j:null,subs:[]});g.at(-1).subs.push({l:q.h||q.sec,j})}});return `<div class="pg"><div class="run"><span>Carnet d'adresses</span><span>Sommaire</span></div><h2>Sommaire</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
- if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(p.run[0])}</span><span>${esc(p.run[1])}</span></div><h2>${esc(p.h)}</h2>${p.body.map((b,k)=>b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}${folio}</div>`;
- if(p.t==="open")return `<div class="pg open"><h1>${esc(p.city)}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(b)}</p>`).join("")}<p class="how">${esc(p.how)}</p>${folio}</div>`;
- return `<div class="pg"><div class="run"><span>${esc(p.city)}</span><span>${esc(p.sec)}</span></div><h2>${esc(p.h||p.sec)}</h2>${p.lead?`<p class="lead">${esc(p.lead)}</p>`:""}${p.sig?`<p class="sig">— ${esc(p.sig)}</p>`:""}${p.items.map(([n,a,d])=>`<div class="e"><a href="${map(n,a,p.q??p.city)}" target="_blank" rel="noopener">${esc(n)}</a><span class="ad">${esc(a)}</span><p>${esc(d)}</p></div>`).join("")}${folio}</div>`;
+ if(p.t==="cover")return `<div class="cov front"><div class="fr"></div><small class="brand">Clés &amp; Marées</small><div class="mid"><p class="kick">${esc(U("book"))}</p><h1>Saint-Malo</h1><p class="sub">${esc(U("sub"))}</p></div><small class="brand">${esc(U("season"))}</small></div>`;
+ if(p.t==="backc")return `<div class="cov backc"><div class="fr"></div><h1>${esc(U("bye"))}</h1><p>${esc(U("backsub"))}</p><div class="bot" style="justify-content:center">contact.clesetmarees@gmail.com</div></div>`;
+ if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:T(q.city),j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).j===null?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:U("start"),j:null,subs:[]});g.at(-1).subs.push({l:T(q.h||q.sec),j})}});return `<div class="pg"><div class="run"><span>${esc(U("book"))}</span><span>${esc(U("toc"))}</span></div><h2>${esc(U("toc"))}</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
+ if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(T(p.run[0]))}</span><span>${esc(T(p.run[1]))}</span></div><h2>${esc(T(p.h))}</h2>${p.body.map((b,k)=>typeof b==="string"&&b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}${folio}</div>`;
+ if(p.t==="open")return `<div class="pg open"><h1>${esc(T(p.city))}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}<p class="how">${esc(T(p.how))}</p>${folio}</div>`;
+ const city=T(p.city);
+ return `<div class="pg"><div class="run"><span>${esc(city)}</span><span>${esc(T(p.sec))}</span></div><h2>${esc(T(p.h||p.sec))}</h2>${p.lead?`<p class="lead">${esc(T(p.lead))}</p>`:""}${p.sig?`<p class="sig">— ${esc(p.sig)}</p>`:""}${p.items.map(it=>entry(it,p.q??city)).join("")}${folio}</div>`;
 }
+const renderAll=()=>P.map(page).map(h=>h.replace(/&amp;/g,'<span class="amp">&amp;</span>'));
+let html=renderAll();
 
-const html=P.map(page).map(h=>h.replace(/&amp;/g,'<span class="amp">&amp;</span>'));
 const book=document.getElementById("book");
 const mq=matchMedia("(min-width: 960px)");
 let spread,leaves,pos=0; // pos = index of the page shown (right page in spread mode)
@@ -270,7 +318,7 @@ function show(k,instant){
  const ch=[...P.slice(0,pos+1)].reverse().find(p=>p.id);
  if(pos>2&&ch&&location.hash!=="#"+ch.id)history.replaceState(null,"","#"+ch.id);
 }
-function setCount(n,mid){const g=document.getElementById("goto");g.max=P.length-1;g.value=n===null?"":n;g.placeholder=n===null?"–":"";document.getElementById("pre").textContent=n===null?"Couverture ·":"page";document.getElementById("tot").textContent=`${mid} / ${P.length-1}`.trim()}
+function setCount(n,mid){const g=document.getElementById("goto");g.max=P.length-1;g.value=n===null?"":n;g.placeholder=n===null?"–":"";document.getElementById("pre").textContent=n===null?U("cover"):U("page");document.getElementById("tot").textContent=`${mid} / ${P.length-1}`.trim()}
 const gotoEl=document.getElementById("goto");
 const jump=()=>{const n=parseInt(gotoEl.value,10);if(!isNaN(n))show(Math.max(0,Math.min(P.length-1,n)));gotoEl.blur()};
 gotoEl.addEventListener("change",jump);
@@ -296,8 +344,43 @@ book.addEventListener("click",e=>{
  if(spread)(pos===0||x>r.width/2)?next():prev();
  else x<r.width*.3?prev():next();
 });
-addEventListener("claude:export",e=>e.detail.setRows("#book",P.flatMap(p=>(p.items||[]).map(([n,a,d])=>({Ville:p.city,Rubrique:p.h||p.sec,Adresse:n,Lieu:a,Note:d})))));
+addEventListener("claude:export",e=>e.detail.setRows("#book",P.flatMap(p=>(p.items||[]).map(([n,a,d,t])=>({Ville:T(p.city),Rubrique:T(p.h||p.sec),Adresse:T(n),Lieu:T(a),Téléphone:t||"",Note:T(d)})))));
 
+const COL={eat:"#2b4a66",drink:"#9a5b1f",see:"#3e7a52"};
+function labels(){
+ document.documentElement.lang=lang;
+ const lb=document.getElementById("lang");lb.textContent=U("other");lb.setAttribute("aria-label",U("otherLabel"));
+ document.getElementById("mapb").textContent=U("map");
+ document.getElementById("mclose").textContent=U("close");
+ document.getElementById("mtitle").textContent=U("map");
+ document.getElementById("prev").setAttribute("aria-label",U("prev"));
+ document.getElementById("next").setAttribute("aria-label",U("next"));
+ gotoEl.setAttribute("aria-label",U("goto"));
+ drawChips();
+}
+document.getElementById("lang").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";try{localStorage.setItem("cm-lang",lang)}catch(e){}html=renderAll();labels();build();if(lmap)drawMarkers()});
+let lmap=null,layer=null,filt="all";
+const PTS=()=>P.flatMap(p=>(p.items||[]).map(it=>({n:T(it[0]),a:T(it[1]),t:it[3],ll:it[4],k:it[5],w:it[6],city:p.q===""?"":T(p.city)}))).filter(x=>x.ll);
+function drawChips(){document.getElementById("chips").innerHTML=["all","eat","drink","see"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${k==="all"?"":`<i style="background:${COL[k]}"></i>`}${esc(U(k))}</button>`).join("")}
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;drawChips();drawMarkers()});
+function drawMarkers(){
+ if(!lmap)return;layer.clearLayers();
+ const pts=PTS().filter(x=>filt==="all"||x.k===filt),seen=new Set();
+ pts.forEach(x=>{const key=x.n+x.ll;if(seen.has(key))return;seen.add(key);
+  L.circleMarker(x.ll,{radius:8,weight:2,color:"#fff",fillColor:COL[x.k],fillOpacity:1}).addTo(layer)
+   .bindPopup(`<b>${esc(x.n)}</b><br>${esc(x.a)}${x.t?`<br><a href="${tel(x.t)}">${esc(x.t)}</a>`:""}${x.w?`<br><i>${esc(T(x.w))}</i>`:""}<br><a href="${route(x.ll)}" target="_blank" rel="noopener">${esc(U("route"))} →</a>`)});
+ const b=layer.getBounds();if(b.isValid())lmap.fitBounds(b,{padding:[30,30],maxZoom:15});
+}
+function loadLeaflet(){return new Promise((ok,ko)=>{if(window.L)return ok();const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);const j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=ok;j.onerror=ko;document.head.appendChild(j)})}
+document.getElementById("mapb").addEventListener("click",async()=>{
+ document.getElementById("mapov").hidden=false;
+ try{await loadLeaflet()}catch(e){document.getElementById("map").innerHTML=`<p class="mnote">${esc(U("nomap"))}</p>`;return}
+ if(!lmap){lmap=L.map("map",{zoomControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(lmap);layer=L.featureGroup().addTo(lmap);drawMarkers()}
+ else{lmap.invalidateSize();drawMarkers()}
+});
+document.getElementById("mclose").addEventListener("click",()=>{document.getElementById("mapov").hidden=true});
+addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("mapov").hidden=true});
+labels();
 pos=fromHash();
 build();
 }
