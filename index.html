@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--desk:light-dark(#e8e6e1,#1a1a1a);--deskink:light-dark(#55524c,#a8a49c);--paper:#fbfaf7;--ink:#1c1b19;--soft:#6b6760;--rule:#d9d5cc;--link:#2b4a66;--pw:min(440px,calc(100vw - 32px),calc((100vh - 110px) * .7))}
+:root{color-scheme:light dark;--desk:light-dark(#e8e6e1,#1a1a1a);--deskink:light-dark(#55524c,#a8a49c);--paper:#fbfaf7;--ink:#1c1b19;--soft:#6b6760;--rule:#d9d5cc;--link:#2b4a66;--pw:min(440px,calc(100vw - 32px),calc((100vh - 168px) * .7))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@media(min-width:960px){:root{--pw:min(460px,calc((100vh - 110px) * .7),calc((100vw - 80px) / 2))}}
+@media(min-width:960px){:root{--pw:min(460px,calc((100vh - 168px) * .7),calc((100vw - 80px) / 2))}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--desk);font-family:Newsreader,Georgia,serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;justify-content:center}
 button{font:inherit;color:inherit}
@@ -52,6 +52,7 @@ button{font:inherit;color:inherit}
 .back{transform:rotateY(180deg)}
 .spread .face{box-shadow:0 1px 2px rgba(0,0,0,.06)}
 </style>
+<header class="top"><span class="mark">Clés <span class="amp">&amp;</span> Marées</span><div class="tools"><button id="mapb" class="pill" type="button"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg><span id="mapl">Plan</span></button><div class="seg" id="lang" role="group" aria-label="Langue"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div></div></header>
 <main class="stage"><div class="book" id="book"></div></main>
 
 <style>
@@ -110,7 +111,33 @@ button{font:inherit;color:inherit}
 .e .tel{color:var(--soft);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.15em;white-space:nowrap}
 .e p.warn{font-style:italic;color:#8a3b2b;font-size:.9em;text-align:left;margin-top:.2em}
 #mapov{position:fixed;inset:0;z-index:2000;background:var(--desk);display:flex;flex-direction:column}
-#mapov[hidden]{display:none}
+#mapov{opacity:0;visibility:hidden;transform:translateY(14px) scale(.99);transition:opacity .28s ease,transform .34s cubic-bezier(.2,.7,.2,1),visibility 0s linear .34s}
+#mapov.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .34s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.top{position:fixed;top:0;left:0;right:0;z-index:1500;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) 10px;color:var(--deskink)}
+.top .mark{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.top .tools{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:.45em;height:36px;padding:0 .95em;border:1px solid currentColor;border-radius:18px;background:none;cursor:pointer;font:italic 15px Newsreader,Georgia,serif;color:var(--deskink);opacity:.9;transition:background .2s,color .2s,opacity .2s}
+.pill:hover{opacity:1;background:color-mix(in srgb,var(--deskink) 10%,transparent)}
+.seg{display:inline-flex;height:36px;border:1px solid currentColor;border-radius:18px;padding:3px;position:relative;opacity:.9}
+.seg button{position:relative;z-index:1;width:40px;border:0;background:none;cursor:pointer;font:13px Newsreader,Georgia,serif;letter-spacing:.08em;color:var(--deskink);transition:color .25s}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:40px;border-radius:15px;background:var(--deskink);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.seg[data-on=en]::before{transform:translateX(40px)}
+.seg button[aria-pressed=true]{color:var(--desk)}
+body{padding-top:58px}
+.stage{transition:opacity .22s ease,transform .22s ease}
+.stage.fading{opacity:0;transform:translateY(4px)}
+.ph{margin:0 0 1.1em;position:relative}
+.ph .im{aspect-ratio:16/10;overflow:hidden;background:#e9e5dc}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.ph img.ok{opacity:1}
+.ph figcaption{font-size:.68em;font-style:italic;color:var(--soft);text-align:right;margin-top:.35em}
+.ph figcaption a{color:inherit;text-decoration:none}
+.open.wp h1{margin-top:0}
+.open.wp .folio{margin-top:auto}
+.single .face{box-shadow:none}
+.single .book{box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.14);background:var(--paper)}
+@media(max-width:420px){.top .mark{display:none}.top{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){#mapov,#mapov.on,.stage,.seg::before,.ph img{transition:none!important}}
 .mhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;color:var(--deskink);font-family:Newsreader,Georgia,serif}
 .mhead strong{font-weight:500;font-size:20px;font-style:italic;color:light-dark(#1c1b19,#eee)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
@@ -127,13 +154,11 @@ button{font:inherit;color:inherit}
 #goto::-webkit-inner-spin-button,#goto::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 </style>
 <nav class="ctrl" aria-label="Pages">
-  <button id="mapb" class="tb" type="button">Plan</button>
   <button id="prev" aria-label="Page précédente">‹</button>
   <span id="count"><span id="pre"></span><input id="goto" type="number" inputmode="numeric" min="1" aria-label="Aller à la page"><span id="tot"></span></span>
   <button id="next" aria-label="Page suivante">›</button>
-  <button id="lang" class="tb" type="button">EN</button>
 </nav>
-<div id="mapov" hidden>
+<div id="mapov" aria-hidden="true">
   <div class="mhead"><strong id="mtitle">Plan</strong><div class="chips" id="chips"></div><button id="mclose" class="tb" type="button">Fermer</button></div>
   <div id="map"></div>
 </div>
@@ -141,8 +166,8 @@ button{font:inherit;color:inherit}
 <script>
 {
 const UI={
- fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
- en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",nomap:"The map could not load. Check your connection."}
+ fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",photo:"Photo",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
+ en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",photo:"Photo",nomap:"The map could not load. Check your connection."}
 };
 let lang="fr";
 try{const s=localStorage.getItem("cm-lang");lang=s==="en"||s==="fr"?s:((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en")}catch(e){lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"}
@@ -170,7 +195,7 @@ const P=[
   ["Les Thermes Marins","100 boulevard Hébert, Saint-Malo",{fr:"Face à la plage du Sillon : bassin d'eau de mer chauffée, hammam, sauna et parcours Aquatonic. Parfait pour une journée grise. Réservez avant.",en:"Facing Sillon beach: heated seawater pool, hammam, sauna and the Aquatonic circuit. Perfect for a grey day. Book ahead."},"02 99 40 75 00",[48.65794,-1.99952],"see"],
   [{fr:"L'intra-muros à votre rythme",en:"The old town at your own pace"},"Office de tourisme, esplanade Saint-Vincent, Saint-Malo",{fr:"Demandez le plan de visite « Suivez le guide » et faites le tour de la vieille ville sans la foule de l'été.",en:"Ask for the “Suivez le guide” walking map and explore the old town without the summer crowds."},"02 99 56 66 99",[48.65099,-2.02167],"see"],
   ["Le Grand Aquarium","Rue du Général Patton, Saint-Malo",{fr:"Le bon plan des jours de pluie, surtout avec des enfants.",en:"The go-to on rainy days, especially with children."},"02 99 21 19 00",[48.61946,-1.99451],"see"]]},
- {t:"open",id:"saint-malo",city:"Saint-Malo",body:[
+ {t:"open",id:"saint-malo",ph:{src:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Saint-Malo_vu_depuis_le_Fort_national.JPG/1280px-Saint-Malo_vu_depuis_le_Fort_national.JPG",href:"https://commons.wikimedia.org/wiki/File:Saint-Malo_vu_depuis_le_Fort_national.JPG",by:"Céréales Killer",lic:"CC BY-SA 3.0"},city:"Saint-Malo",body:[
   {fr:"La cité corsaire se visite à pied. Derrière les remparts, l'intra-muros concentre l'essentiel : ruelles de granit, crêperies, et la mer qui frappe les murs aux grandes marées.",en:"The corsair city is best explored on foot. Inside the ramparts, the old town has it all: granite lanes, crêperies, and the sea crashing against the walls at high tide."},
   {fr:"Quand la foule devient trop dense, Saint-Servan est à dix minutes, plus calme, autour du port Solidor.",en:"When it gets crowded, Saint-Servan is ten minutes away, quieter, around the Solidor harbour."}],how:{fr:"Vous y êtes.",en:"You are here."}},
  {t:"list",city:"Saint-Malo",sec:{fr:"Crêperies",en:"Crêperies"},items:[
@@ -199,7 +224,7 @@ const P=[
   ["Le Grand Bé",{fr:"Depuis la plage de Bon-Secours",en:"From Bon-Secours beach"},{fr:"Accessible à pied à marée basse. Chateaubriand y est enterré, face au large. Le Fort National se visite de la même façon.",en:"Reachable on foot at low tide only. Chateaubriand is buried there, facing the open sea. Fort National works the same way."},"",[48.6533,-2.0308],"see"],
   [{fr:"La piscine de Bon-Secours",en:"Bon-Secours sea pool"},{fr:"Plage de Bon-Secours",en:"Bon-Secours beach"},{fr:"Un bassin d'eau de mer des années 1930, avec ses plongeoirs.",en:"A 1930s seawater pool with diving boards."},"",[48.64834,-2.03014],"see"],
   ["Le Sillon",{fr:"Chaussée du Sillon",en:"Chaussée du Sillon"},{fr:"Trois kilomètres de plage entre l'intra-muros et Rochebonne, pour marcher face au vent.",en:"Three kilometres of beach between the old town and Rochebonne, for a windswept walk."},"",[48.6565,-2.0085],"see"]]},
- {t:"open",id:"cancale",city:"Cancale",body:[
+ {t:"open",id:"cancale",ph:{src:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Cancale_-_Le_port_de_la_Houle_28.jpg/1280px-Cancale_-_Le_port_de_la_Houle_28.jpg",href:"https://commons.wikimedia.org/wiki/File:Cancale_-_Le_port_de_la_Houle_28.jpg",by:"Renhour48",lic:"CC0"},city:"Cancale",body:[
   {fr:"Un port de pêcheurs tourné vers la baie du Mont-Saint-Michel, et des parcs à huîtres qui se découvrent à marée basse.",en:"A fishing port facing the bay of Mont-Saint-Michel, with oyster beds revealed at low tide."},
   {fr:"On vient pour une douzaine mangée sur la cale, puis on monte sur le sentier des Douaniers pour la vue.",en:"Come for a dozen oysters eaten on the slipway, then climb the coastal path for the view."}],how:{fr:"À vingt minutes en voiture.",en:"Twenty minutes by car."}},
  {t:"list",city:"Cancale",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
@@ -211,7 +236,7 @@ const P=[
   [{fr:"Le marché aux huîtres",en:"The oyster market"},{fr:"Au bout du port de la Houle",en:"End of La Houle harbour"},{fr:"Ouvert tous les jours en journée. On achète aux producteurs, on mange sur les marches et on jette les coquilles sur la grève. Le matin, c'est plus tranquille.",en:"Open daily during the day. Buy from the farmers, eat on the steps and toss the shells on the shore. Quieter in the morning."},"",[48.67066,-1.8514],"eat"],
   ["L'Atelier de l'Huître","15 quai Gambetta, Cancale",{fr:"Pour les huîtres, mais assis.",en:"For oysters, sitting down."},"02 23 15 13 76",[48.67119,-1.85458],"eat"],
   ["La Table Breizh Café","7 quai Amiral Thomas, Cancale",{fr:"Cuisine bretonne aux accents japonais, pour un beau dîner.",en:"Breton cooking with Japanese touches, for a special dinner."},"02 99 89 56 46",[48.67096,-1.85176],"eat"]]},
- {t:"open",id:"dinan",city:"Dinan",body:[
+ {t:"open",id:"dinan",ph:{src:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Dinan_Rue_du_Jerzual_1.jpg/1280px-Dinan_Rue_du_Jerzual_1.jpg",href:"https://commons.wikimedia.org/wiki/File:Dinan_Rue_du_Jerzual_1.jpg",by:"Zairon",lic:"CC BY-SA 4.0"},city:"Dinan",body:[
   {fr:"Une ville médiévale restée presque intacte, au-dessus de la Rance. Tout part de la rue du Jerzual, pavée, bordée de maisons à colombages, qui descend jusqu'au port.",en:"A medieval town almost untouched, above the Rance river. It all starts on rue du Jerzual, a cobbled lane of half-timbered houses leading down to the port."},
   {fr:"La descente est belle, la remontée plus sportive : prévoyez de bonnes chaussures.",en:"The way down is lovely, the way back up is a workout: wear good shoes."}],how:{fr:"À trente minutes en voiture, ou une heure par le bus 10.",en:"Thirty minutes by car, or an hour on bus 10."}},
  {t:"list",city:"Dinan",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
@@ -225,7 +250,7 @@ const P=[
   ["Crêperie du Roy","15 rue de la Lainerie, Dinan",{fr:"La plus ancienne crêperie de la ville.",en:"The oldest crêperie in town."},"02 96 39 29 72",[48.45423,-2.04423],"eat"],
   ["La Fontaine du Jerzual","21 rue du Jerzual, Dinan",{fr:"Une terrasse dans la rue, une cheminée l'hiver. Mieux vaut réserver.",en:"A terrace on the lane, a fireplace in winter. Booking recommended."},"02 96 85 45 33",[48.45463,-2.04218],"eat",W],
   ["Auberge des Terre-Neuvas","25 rue du Quai, Dinan",{fr:"Au bord de l'eau, sur le port.",en:"By the water, on the port."},"02 96 39 86 45",[48.45739,-2.03794],"eat",W]]},
- {t:"open",id:"dinard",city:"Dinard",body:[
+ {t:"open",id:"dinard",ph:{src:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Dinard_Plage_de_l%27%C3%89cluse_09.jpg/1280px-Dinard_Plage_de_l%27%C3%89cluse_09.jpg",href:"https://commons.wikimedia.org/wiki/File:Dinard_Plage_de_l%27%C3%89cluse_09.jpg",by:"Zairon",lic:"CC BY-SA 4.0"},city:"Dinard",body:[
   {fr:"De l'autre côté de l'estuaire, la station Belle Époque : villas, jardins, et la promenade du Clair de Lune, illuminée les soirs d'été.",en:"Across the estuary, the Belle Époque resort: villas, gardens and the Clair de Lune promenade, lit up on summer evenings."},
   {fr:"Finissez à la plage de l'Écluse, d'où l'on a la plus belle vue sur Saint-Malo.",en:"End at Écluse beach, with the best view of Saint-Malo."}],how:{fr:"À quinze minutes en voiture, ou en bus (lignes 14 et 16 depuis la gare de Saint-Malo). Le bateau-bus ne reprend qu'en avril.",en:"Fifteen minutes by car, or by bus (lines 14 and 16 from Saint-Malo station). The sea bus only runs again from April."}},
  {t:"list",city:"Dinard",sec:{fr:"À voir, à faire",en:"Things to do"},items:[
@@ -254,7 +279,7 @@ function page(p,i){
  if(p.t==="backc")return `<div class="cov backc"><div class="fr"></div><h1>${esc(U("bye"))}</h1><p>${esc(U("backsub"))}</p><div class="bot" style="justify-content:center">contact.clesetmarees@gmail.com</div></div>`;
  if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:T(q.city),j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).j===null?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:U("start"),j:null,subs:[]});g.at(-1).subs.push({l:T(q.h||q.sec),j})}});return `<div class="pg"><div class="run"><span>${esc(U("book"))}</span><span>${esc(U("toc"))}</span></div><h2>${esc(U("toc"))}</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
  if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(T(p.run[0]))}</span><span>${esc(T(p.run[1]))}</span></div><h2>${esc(T(p.h))}</h2>${p.body.map((b,k)=>typeof b==="string"&&b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}${folio}</div>`;
- if(p.t==="open")return `<div class="pg open"><h1>${esc(T(p.city))}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}<p class="how">${esc(T(p.how))}</p>${folio}</div>`;
+ if(p.t==="open")return `<div class="pg open${p.ph?" wp":""}">${p.ph?`<figure class="ph"><div class="im"><img src="${p.ph.src}" alt="${esc(T(p.city))}" loading="${i<8?"eager":"lazy"}" decoding="async"></div><figcaption><a href="${p.ph.href}" target="_blank" rel="noopener">${esc(U("photo"))} ${esc(p.ph.by)} · ${esc(p.ph.lic)}</a></figcaption></figure>`:""}<h1>${esc(T(p.city))}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}<p class="how">${esc(T(p.how))}</p>${folio}</div>`;
  const city=T(p.city);
  return `<div class="pg"><div class="run"><span>${esc(city)}</span><span>${esc(T(p.sec))}</span></div><h2>${esc(T(p.h||p.sec))}</h2>${p.lead?`<p class="lead">${esc(T(p.lead))}</p>`:""}${p.sig?`<p class="sig">— ${esc(p.sig)}</p>`:""}${p.items.map(it=>entry(it,p.q??city)).join("")}${folio}</div>`;
 }
@@ -329,7 +354,7 @@ function fromHash(){const i=P.findIndex(p=>p.id&&"#"+p.id===location.hash);retur
 
 document.getElementById("next").addEventListener("click",next);
 document.getElementById("prev").addEventListener("click",prev);
-addEventListener("keydown",e=>{if(!document.getElementById("mapov").hidden)return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+addEventListener("keydown",e=>{if(document.getElementById("mapov").classList.contains("on"))return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
 addEventListener("hashchange",()=>show(fromHash()));
 mq.addEventListener("change",build);
 
@@ -349,8 +374,8 @@ addEventListener("claude:export",e=>e.detail.setRows("#book",P.flatMap(p=>(p.ite
 const COL={eat:"#2b4a66",drink:"#9a5b1f",see:"#3e7a52"};
 function labels(){
  document.documentElement.lang=lang;
- const lb=document.getElementById("lang");lb.textContent=U("other");lb.setAttribute("aria-label",U("otherLabel"));
- document.getElementById("mapb").textContent=U("map");
+ const lb=document.getElementById("lang");lb.dataset.on=lang;lb.setAttribute("aria-label",lang==="fr"?"Langue":"Language");lb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+ document.getElementById("mapl").textContent=U("map");
  document.getElementById("mclose").textContent=U("close");
  document.getElementById("mtitle").textContent=U("map");
  document.getElementById("prev").setAttribute("aria-label",U("prev"));
@@ -358,7 +383,12 @@ function labels(){
  gotoEl.setAttribute("aria-label",U("goto"));
  drawChips();
 }
-document.getElementById("lang").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";try{localStorage.setItem("cm-lang",lang)}catch(e){}html=renderAll();labels();build();if(lmap)drawMarkers()});
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+document.getElementById("lang").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem("cm-lang",lang)}catch(x){}
+ const st=document.querySelector(".stage");labels();st.classList.add("fading");
+ setTimeout(()=>{html=renderAll();build();if(lmap)drawMarkers();requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.remove("fading")))},RM.matches?0:220)});
+document.addEventListener("load",e=>{if(e.target.tagName==="IMG")e.target.classList.add("ok")},true);
+document.addEventListener("error",e=>{const f=e.target.tagName==="IMG"&&e.target.closest(".ph");if(f){const pg=f.closest(".open");f.remove();pg&&pg.classList.remove("wp");fit()}},true);
 let lmap=null,layer=null,filt="all";
 const PTS=()=>P.flatMap(p=>(p.items||[]).map(it=>({n:T(it[0]),a:T(it[1]),t:it[3],ll:it[4],k:it[5],w:it[6],city:p.q===""?"":T(p.city)}))).filter(x=>x.ll);
 function drawChips(){document.getElementById("chips").innerHTML=["all","eat","drink","see"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${k==="all"?"":`<i style="background:${COL[k]}"></i>`}${esc(U(k))}</button>`).join("")}
@@ -369,17 +399,21 @@ function drawMarkers(){
  pts.forEach(x=>{const key=x.n+x.ll;if(seen.has(key))return;seen.add(key);
   L.circleMarker(x.ll,{radius:8,weight:2,color:"#fff",fillColor:COL[x.k],fillOpacity:1}).addTo(layer)
    .bindPopup(`<b>${esc(x.n)}</b><br>${esc(x.a)}${x.t?`<br><a href="${tel(x.t)}">${esc(x.t)}</a>`:""}${x.w?`<br><i>${esc(T(x.w))}</i>`:""}<br><a href="${route(x.ll)}" target="_blank" rel="noopener">${esc(U("route"))} →</a>`)});
- const b=layer.getBounds();if(b.isValid())lmap.fitBounds(b,{padding:[30,30],maxZoom:15});
+ const b=layer.getBounds();if(b.isValid())lmap.fitBounds(b,{padding:[30,30],maxZoom:15,animate:false});
 }
 function loadLeaflet(){return new Promise((ok,ko)=>{if(window.L)return ok();const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);const j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=ok;j.onerror=ko;document.head.appendChild(j)})}
+const ov=document.getElementById("mapov"),mapOpen=()=>ov.classList.contains("on");
+function closeMap(){if(!mapOpen())return;ov.classList.remove("on");ov.setAttribute("aria-hidden","true");document.body.style.overflow="";document.getElementById("mapb").focus({preventScroll:true})}
+const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));idle(()=>loadLeaflet().catch(()=>{}),{timeout:4000});
 document.getElementById("mapb").addEventListener("click",async()=>{
- document.getElementById("mapov").hidden=false;
+ ov.classList.add("on");ov.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";document.getElementById("mclose").focus({preventScroll:true});
+ setTimeout(()=>lmap&&lmap.invalidateSize(),RM.matches?0:360);
  try{await loadLeaflet()}catch(e){document.getElementById("map").innerHTML=`<p class="mnote">${esc(U("nomap"))}</p>`;return}
  if(!lmap){lmap=L.map("map",{zoomControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(lmap);layer=L.featureGroup().addTo(lmap);drawMarkers()}
  else{lmap.invalidateSize();drawMarkers()}
 });
-document.getElementById("mclose").addEventListener("click",()=>{document.getElementById("mapov").hidden=true});
-addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("mapov").hidden=true});
+document.getElementById("mclose").addEventListener("click",closeMap);
+addEventListener("keydown",e=>{if(e.key==="Escape")closeMap()});
 labels();
 pos=fromHash();
 build();
