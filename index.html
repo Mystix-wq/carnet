@@ -126,10 +126,12 @@ button{font:inherit;color:inherit}
 body{padding-top:58px}
 .stage{transition:opacity .22s ease,transform .22s ease}
 .stage.fading{opacity:0;transform:translateY(4px)}
-.ph{margin:0 0 1.1em;position:relative}
+.ph{margin:0 0 1.4em;position:relative}
 .ph .im{aspect-ratio:16/10;overflow:hidden;background:#e9e5dc}
 .ph img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
 .ph img.ok{opacity:1}
+.prose p.cred{margin-top:auto;margin-bottom:0;font-size:.68em;font-style:italic;color:var(--soft);text-align:left;hyphens:none}
+.prose p.cred+.folio{margin-top:.8em}
 .ph figcaption{font-size:.68em;font-style:italic;color:var(--soft);text-align:right;margin-top:.35em}
 .ph figcaption a{color:inherit;text-decoration:none}
 .open.wp h1{margin-top:0}
@@ -166,8 +168,8 @@ body{padding-top:58px}
 <script>
 {
 const UI={
- fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",photo:"Photo",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
- en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",photo:"Photo",nomap:"The map could not load. Check your connection."}
+ fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",photo:"Photo",photos:"Photos :",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
+ en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",photo:"Photo",photos:"Photos:",nomap:"The map could not load. Check your connection."}
 };
 let lang="fr";
 try{const s=localStorage.getItem("cm-lang");lang=s==="en"||s==="fr"?s:((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en")}catch(e){lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"}
@@ -261,7 +263,7 @@ const P=[
  {t:"list",city:"Dinard",sec:{fr:"À table",en:"Where to eat"},lead:{fr:"Et bien sûr le Castor Bellux, dans nos coups de cœur.",en:"And of course Castor Bellux, among our favourites."},items:[
   ["Crêperie Chez le Sarrazin","5 avenue Édouard VII, Dinard",{fr:"Simple, généreuse, très appréciée.",en:"Simple, generous and very popular."},"02 99 46 94 34",[48.63326,-2.05787],"eat"],
   ["La Passerelle du Clair de Lune","3 avenue George V, Dinard",{fr:"Une cuisine de bistrot créative, que les Dinardais connaissent bien.",en:"Creative bistro cooking, well known to locals."},"02 99 16 97 37",[48.63588,-2.04895],"eat",W]]},
- {t:"prose",run:[{fr:"Carnet d'adresses",en:"Address book"},{fr:"Pratique",en:"Practical"}],h:{fr:"Bon à savoir",en:"Good to know"},body:[
+ {t:"prose",credits:1,run:[{fr:"Carnet d'adresses",en:"Address book"},{fr:"Pratique",en:"Practical"}],h:{fr:"Bon à savoir",en:"Good to know"},body:[
   {fr:"La mer monte vite ici, parmi les plus fortes marées d'Europe. Avant d'aller au Grand Bé ou au Fort National, regardez les horaires sur maree.info.",en:"The tide comes in fast here, among the strongest in Europe. Before walking to Grand Bé or Fort National, check the tide times on maree.info."},
   {fr:"L'hiver, beaucoup de restaurants réduisent leurs jours d'ouverture. Un coup de téléphone avant de partir évite les mauvaises surprises.",en:"In winter, many restaurants open fewer days. A quick call before going saves disappointment."},
   {fr:"Une question, un restaurant complet, une envie particulière ? Écrivez-nous :",en:"A question, a fully booked restaurant, a special request? Write to us:"},"@@contact.clesetmarees@gmail.com",{fr:"Bon séjour !",en:"Enjoy your stay!"}]},
@@ -278,8 +280,8 @@ function page(p,i){
  if(p.t==="cover")return `<div class="cov front"><div class="fr"></div><small class="brand">Clés &amp; Marées</small><div class="mid"><p class="kick">${esc(U("book"))}</p><h1>Saint-Malo</h1><p class="sub">${esc(U("sub"))}</p></div><small class="brand">${esc(U("season"))}</small></div>`;
  if(p.t==="backc")return `<div class="cov backc"><div class="fr"></div><h1>${esc(U("bye"))}</h1><p>${esc(U("backsub"))}</p><div class="bot" style="justify-content:center">contact.clesetmarees@gmail.com</div></div>`;
  if(p.t==="toc"){const g=[];P.forEach((q,j)=>{if(q.t==="open")g.push({name:T(q.city),j,subs:[]});else if(q.t==="list"){if(!g.length||(g.at(-1).j===null?false:!P.slice(0,j).some(x=>x.t==="open")))g.push({name:U("start"),j:null,subs:[]});g.at(-1).subs.push({l:T(q.h||q.sec),j})}});return `<div class="pg"><div class="run"><span>${esc(U("book"))}</span><span>${esc(U("toc"))}</span></div><h2>${esc(U("toc"))}</h2><ul class="toc">${g.map(c=>`<li class="ch">${c.j===null?esc(c.name):`<button data-go="${c.j}">${esc(c.name)}</button><span>${c.j}</span>`}</li><li class="sub">${c.subs.map(x=>`<button data-go="${x.j}">${esc(x.l)}</button>`).join(" · ")}</li>`).join("")}</ul>${folio}</div>`}
- if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(T(p.run[0]))}</span><span>${esc(T(p.run[1]))}</span></div><h2>${esc(T(p.h))}</h2>${p.body.map((b,k)=>typeof b==="string"&&b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}${folio}</div>`;
- if(p.t==="open")return `<div class="pg open${p.ph?" wp":""}">${p.ph?`<figure class="ph"><div class="im"><img src="${p.ph.src}" alt="${esc(T(p.city))}" loading="${i<8?"eager":"lazy"}" decoding="async"></div><figcaption><a href="${p.ph.href}" target="_blank" rel="noopener">${esc(U("photo"))} ${esc(p.ph.by)} · ${esc(p.ph.lic)}</a></figcaption></figure>`:""}<h1>${esc(T(p.city))}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}<p class="how">${esc(T(p.how))}</p>${folio}</div>`;
+ if(p.t==="prose")return `<div class="pg prose"><div class="run"><span>${esc(T(p.run[0]))}</span><span>${esc(T(p.run[1]))}</span></div><h2>${esc(T(p.h))}</h2>${p.body.map((b,k)=>typeof b==="string"&&b.startsWith("@@")?`<p class="mail">${esc(b.slice(2))}</p>`:`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}${p.credits?`<p class="cred">${esc(U("photos"))} ${[...new Map(P.filter(q=>q.ph).map(q=>[q.ph.by,q.ph.lic])).entries()].map(([b,l])=>`${esc(b)} (${esc(l)})`).join(", ")}, Wikimedia Commons.</p>`:""}${folio}</div>`;
+ if(p.t==="open")return `<div class="pg open${p.ph?" wp":""}">${p.ph?`<figure class="ph"><div class="im"><img src="${p.ph.src}" alt="${esc(T(p.city))}" loading="${i<8?"eager":"lazy"}" decoding="async"></div></figure>`:""}<h1>${esc(T(p.city))}</h1>${p.body.map((b,k)=>`<p${k?"":" class=\"dc\""}>${esc(T(b))}</p>`).join("")}<p class="how">${esc(T(p.how))}</p>${folio}</div>`;
  const city=T(p.city);
  return `<div class="pg"><div class="run"><span>${esc(city)}</span><span>${esc(T(p.sec))}</span></div><h2>${esc(T(p.h||p.sec))}</h2>${p.lead?`<p class="lead">${esc(T(p.lead))}</p>`:""}${p.sig?`<p class="sig">— ${esc(p.sig)}</p>`:""}${p.items.map(it=>entry(it,p.q??city)).join("")}${folio}</div>`;
 }
