@@ -19,8 +19,12 @@
 <meta name="theme-color" content="#26313a">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Newsreader;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-normal.woff2) format("woff2")}
+@font-face{font-family:Newsreader;font-style:italic;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-italic.woff2) format("woff2")}
+</style>
 <style>
 :root{color-scheme:light dark;--desk:light-dark(#e8e6e1,#1a1a1a);--deskink:light-dark(#55524c,#a8a49c);--paper:#fbfaf7;--ink:#1c1b19;--soft:#6b6760;--rule:#d9d5cc;--link:#2b4a66;--pw:min(440px,calc(100vw - 32px),calc((100vh - 168px) * .7))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -48,7 +52,7 @@ button{font:inherit;color:inherit}
 .spread .leaf{left:50%}
 .leaf.turned{transform:rotateY(-180deg)}
 .single .leaf.turned{visibility:hidden;transition:transform .9s cubic-bezier(.35,.65,.25,1),visibility 0s .9s}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);color:var(--ink);overflow:hidden;font-size:clamp(13px,calc(var(--pw) / 29),16px);line-height:1.42;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.12)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);color:var(--ink);overflow:hidden;font-size:clamp(14.5px,calc(var(--pw) / 26.5),17px);line-height:1.44;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 30px rgba(0,0,0,.12)}
 .back{transform:rotateY(180deg)}
 .spread .face{box-shadow:0 1px 2px rgba(0,0,0,.06)}
 </style>
@@ -60,7 +64,7 @@ button{font:inherit;color:inherit}
 .run{display:flex;justify-content:space-between;font-size:.78em;color:var(--soft);font-variant:small-caps;letter-spacing:.04em;margin-bottom:1.6em}
 .folio{margin-top:auto;padding-top:1em;text-align:center;font-size:.8em;color:var(--soft)}
 .pg h2{font-weight:400;font-size:1.95em;line-height:1.05;margin:0 0 .5em;font-style:italic}
-.e{margin-bottom:.85em}
+.e{margin-bottom:1em}
 .pg .lead{font-style:italic;color:var(--soft);margin:-.2em 0 1.1em}
 .e a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.18em}
 .e a:hover{text-decoration-color:var(--link);color:var(--link)}
@@ -95,7 +99,7 @@ button{font:inherit;color:inherit}
 .cov.front .mid{margin:auto 0;display:flex;flex-direction:column;align-items:center}
 .cov.front .kick{font-size:1.05em;opacity:.8;display:flex;align-items:center;gap:.7em}
 .cov.front .kick::before,.cov.front .kick::after{content:"";width:2.2em;border-top:1px solid rgba(243,241,236,.5)}
-.cov.front h1{margin:.25em 0 .3em;font-size:4.3em}
+.cov.front h1{margin:.25em 0 .3em;font-size:min(4.3em,calc(var(--pw) * .155));white-space:nowrap}
 .cov.front .sub{font-style:normal;font-variant:small-caps;letter-spacing:.06em;font-size:.95em;opacity:.8}
 .cov.backc{justify-content:center;text-align:center}
 .cov.backc h1{font-size:2.4em;margin:0 0 .4em;font-style:italic}
@@ -143,13 +147,18 @@ body{padding-top:58px}
 .mhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;color:var(--deskink);font-family:Newsreader,Georgia,serif}
 .mhead strong{font-weight:500;font-size:20px;font-style:italic;color:light-dark(#1c1b19,#eee)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.towns{order:9;flex-basis:100%;display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none}
+.towns::-webkit-scrollbar{display:none}
+.towns button{flex:none;height:34px;padding:0;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;font:italic 16px Newsreader,Georgia,serif;color:var(--deskink)}
+.towns button[aria-pressed=true]{color:light-dark(#1c1b19,#eee);border-color:currentColor}
+@media(max-width:620px){.mhead{padding:8px 14px 6px;justify-content:space-between}.chips{order:5;flex:none;flex-basis:100%;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}.mhead .chips button{flex:none;font-size:14px;padding:0 .6em}}
 .chips button,.mhead .tb{height:36px;padding:0 .9em;border-radius:18px;border:1px solid currentColor;background:none;cursor:pointer;font:15px Newsreader,Georgia,serif;color:var(--deskink)}
 .chips button[aria-pressed=true]{background:#26313a;color:#f3f1ec;border-color:#26313a}
 .chips i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em;vertical-align:.05em}
 #map{flex:1;min-height:0}
 #map .mnote{padding:2em;text-align:center;color:var(--deskink)}
-.leaflet-popup-content{font:15px/1.4 Newsreader,Georgia,serif;margin:12px 14px}
-.leaflet-popup-content b{font-weight:500;font-size:16px}
+.leaflet-popup-content{font:16px/1.45 Newsreader,Georgia,serif;margin:12px 14px}
+.leaflet-popup-content b{font-weight:500;font-size:18px}
 .leaflet-popup-content a{color:#2b4a66}
 #count{font-style:italic;font-size:15px;min-width:90px;display:flex;align-items:center;justify-content:center;gap:.35em}
 #goto{width:3.2em;height:36px;font:italic 16px Newsreader,Georgia,serif;text-align:center;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;opacity:.85;-moz-appearance:textfield}
@@ -161,19 +170,20 @@ body{padding-top:58px}
   <button id="next" aria-label="Page suivante">›</button>
 </nav>
 <div id="mapov" aria-hidden="true">
-  <div class="mhead"><strong id="mtitle">Plan</strong><div class="chips" id="chips"></div><button id="mclose" class="tb" type="button">Fermer</button></div>
+  <div class="mhead"><strong id="mtitle">Plan</strong><div class="chips" id="chips"></div><div class="towns" id="towns" role="group"></div><button id="mclose" class="tb" type="button">Fermer</button></div>
   <div id="map"></div>
 </div>
 
 <script>
 {
 const UI={
- fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",photo:"Photo",photos:"Photos :",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
- en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",photo:"Photo",photos:"Photos:",nomap:"The map could not load. Check your connection."}
+ fr:{cover:"Couverture ·",page:"page",toc:"Sommaire",start:"Pour commencer",book:"Carnet d'adresses",map:"Plan",all:"Tout",eat:"Manger",drink:"Boire un verre",see:"À voir",route:"Itinéraire",close:"Fermer",other:"EN",otherLabel:"English version",prev:"Page précédente",next:"Page suivante",goto:"Aller à la page",sub:"Cancale · Dinan · Dinard",season:"Hiver 2026 – 2027",bye:"Bon séjour",backsub:"Clés & Marées, conciergerie à Saint-Malo",call:"Appeler",photo:"Photo",photos:"Photos :",over:"Vue d'ensemble",towns:"Aller à une ville",nomap:"La carte n'a pas pu se charger. Vérifiez votre connexion."},
+ en:{cover:"Cover ·",page:"page",toc:"Contents",start:"To begin",book:"Address book",map:"Map",all:"All",eat:"Eat",drink:"Drinks",see:"See & do",route:"Directions",close:"Close",other:"FR",otherLabel:"Version française",prev:"Previous page",next:"Next page",goto:"Go to page",sub:"Cancale · Dinan · Dinard",season:"Winter 2026 – 2027",bye:"Enjoy your stay",backsub:"Clés & Marées, holiday rental concierge in Saint-Malo",call:"Call",photo:"Photo",photos:"Photos:",over:"Overview",towns:"Go to a town",nomap:"The map could not load. Check your connection."}
 };
 let lang="fr";
 try{const s=localStorage.getItem("cm-lang");lang=s==="en"||s==="fr"?s:((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en")}catch(e){lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en"}
-const T=x=>x==null?"":typeof x==="string"?x:(x[lang]??x.fr);
+const nb=t=>lang==="fr"?t.replace(/ ([:;!?»€])/g,"\u00a0$1").replace(/« /g,"«\u00a0").replace(/(\d) (h|km|m|minutes)(?![\wà-ÿ])/g,"$1\u00a0$2").replace(/(\u00a0h) (\d)/g,"$1\u00a0$2"):t;
+const T=x=>nb(x==null?"":typeof x==="string"?x:(x[lang]??x.fr));
 const U=k=>UI[lang][k];
 const map=(n,a,c)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+a+" "+c);
 const route=ll=>"https://www.google.com/maps/dir/?api=1&destination="+ll[0]+","+ll[1];
@@ -223,7 +233,8 @@ const P=[
   ["Méson Chalut","8 rue de la Corne-de-Cerf",{fr:"La table des grandes occasions.",en:"The place for a special occasion."},"02 99 56 71 58",[48.65039,-2.02488],"eat"]]},
  {t:"list",city:"Saint-Malo",sec:{fr:"Bistrots",en:"Bistros"},h:{fr:"Bistrots & adresses décontractées",en:"Bistros & laid-back spots"},lead:{fr:"Pour bien manger sans chichis, dans une ambiance détendue.",en:"Good food, no fuss, relaxed atmosphere."},items:[
   ["Le Bistrot de Jean","6 rue de la Corne-de-Cerf",{fr:"Un vrai bistrot de quartier, à l'écart du flux touristique. Ardoise courte, desserts maison, beaux vins de Loire.",en:"A true neighbourhood bistro, away from the tourist flow. Short menu, homemade desserts, good Loire wines."},"02 99 40 98 68",[48.65034,-2.02492],"eat"],
-  ["Les Filous","17 rue de Toulouse",{fr:"Tapas à partager et poisson bien cuisiné, dans une ambiance détendue. Comptez 30 à 40 € par personne.",en:"Sharing tapas and well-cooked fish in a relaxed setting. Around €30–40 per person."},"06 36 43 76 36",[48.64678,-2.02611],"eat"],
+  ["Les Filous","17 rue de Toulouse",{fr:"Tapas à partager et poisson bien cuisiné, dans une ambiance détendue. Comptez 30 à 40 € par personne.",en:"Sharing tapas and well-cooked fish in a relaxed setting. Around €30–40 per person."},"06 36 43 76 36",[48.64678,-2.02611],"eat"]]},
+ {t:"list",city:"Saint-Malo",sec:{fr:"Cuisines d'ailleurs",en:"World food"},lead:{fr:"Pour changer du poisson et des galettes.",en:"For a break from fish and galettes."},items:[
   ["Mucho Gusto","84 boulevard Chateaubriand",{fr:"Le mexicain de Saint-Malo : tacos, birria, nachos à partager et cocktails à la tequila, pour un prix correct.",en:"Saint-Malo's Mexican spot: tacos, birria, sharing nachos and tequila cocktails, at a fair price."},"02 23 18 39 69",[48.65789,-1.99614],"eat",W],
   ["Bello Mio","3 place du Poncel",{fr:"L'italien de Saint-Malo : pizzas artisanales, pâtes et desserts maison, avec un jardin. Fermé le week-end. Réservez.",en:"Saint-Malo's Italian spot: handmade pizzas, pasta and homemade desserts, with a garden. Closed at weekends. Book ahead."},"02 99 19 57 26",[48.62955,-2.01111],"eat",HOL]]},
  {t:"list",city:"Saint-Malo",sec:{fr:"Boire un verre",en:"Drinks"},items:[
@@ -398,7 +409,7 @@ function labels(){
  document.getElementById("prev").setAttribute("aria-label",U("prev"));
  document.getElementById("next").setAttribute("aria-label",U("next"));
  gotoEl.setAttribute("aria-label",U("goto"));
- drawChips();
+ drawChips();drawTowns();
 }
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
 document.getElementById("lang").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem("cm-lang",lang)}catch(x){}
@@ -410,24 +421,29 @@ let lmap=null,layer=null,filt="all";
 const PTS=()=>P.flatMap(p=>(p.items||[]).map(it=>({n:T(it[0]),a:T(it[1]),t:it[3],ll:it[4],k:it[5],w:it[6],city:p.q===""?"":T(p.city)}))).filter(x=>x.ll);
 function drawChips(){document.getElementById("chips").innerHTML=["all","eat","drink","see"].map(k=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${k==="all"?"":`<i style="background:${COL[k]}"></i>`}${esc(U(k))}</button>`).join("")}
 document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;drawChips();drawMarkers()});
+const TOWNS=[["saint-malo","Saint-Malo",[48.6475,-2.0175],14],["cancale","Cancale",[48.6735,-1.853],14],["dinan","Dinan",[48.4545,-2.0425],15],["dinard","Dinard",[48.6365,-2.055],14],["mont-saint-michel","Mont-Saint-Michel",[48.6245,-1.5105],13],["all",null]];
+let town="saint-malo";
+function drawTowns(){const el=document.getElementById("towns");el.setAttribute("aria-label",U("towns"));el.innerHTML=TOWNS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${town===k}">${esc(n||U("over"))}</button>`).join("")}
+function view(){const w=TOWNS.find(x=>x[0]===town);lmap.closePopup();if(w[2])lmap.setView(w[2],w[3],{animate:false});else lmap.fitBounds(PTS().map(x=>x.ll),{padding:[30,30],animate:false})}
+document.getElementById("towns").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;town=b.dataset.t;drawTowns();document.querySelector(`#towns [data-t="${town}"]`).scrollIntoView({block:"nearest",inline:"center"});if(lmap)view()});
 function drawMarkers(){
  if(!lmap)return;layer.clearLayers();
  const pts=PTS().filter(x=>filt==="all"||x.k===filt),seen=new Set();
  pts.forEach(x=>{const key=x.n+x.ll;if(seen.has(key))return;seen.add(key);
-  L.circleMarker(x.ll,{radius:8,weight:2,color:"#fff",fillColor:COL[x.k],fillOpacity:1}).addTo(layer)
+  L.circleMarker(x.ll,{radius:9,weight:2,color:"#fff",fillColor:COL[x.k],fillOpacity:1}).addTo(layer)
    .bindPopup(`<b>${esc(x.n)}</b><br>${esc(x.a)}${x.t?`<br><a href="${tel(x.t)}">${esc(x.t)}</a>`:""}${x.w?`<br><i>${esc(T(x.w))}</i>`:""}<br><a href="${route(x.ll)}" target="_blank" rel="noopener">${esc(U("route"))} →</a>`)});
- const near=pts.filter(x=>x.ll[1]<-1.7),b=L.latLngBounds((near.length?near:pts).map(x=>x.ll));if(b.isValid())lmap.fitBounds(b,{padding:[30,30],maxZoom:15,animate:false});
 }
 function loadLeaflet(){return new Promise((ok,ko)=>{if(window.L)return ok();const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);const j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=ok;j.onerror=ko;document.head.appendChild(j)})}
 const ov=document.getElementById("mapov"),mapOpen=()=>ov.classList.contains("on");
 function closeMap(){if(!mapOpen())return;ov.classList.remove("on");ov.setAttribute("aria-hidden","true");document.body.style.overflow="";document.getElementById("mapb").focus({preventScroll:true})}
 const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));idle(()=>loadLeaflet().catch(()=>{}),{timeout:4000});
 document.getElementById("mapb").addEventListener("click",async()=>{
+ const cc=[...P.slice(0,pos+1)].reverse().find(p=>p.id);town=cc&&TOWNS.some(x=>x[0]===cc.id)?cc.id:"saint-malo";drawTowns();
  ov.classList.add("on");ov.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";document.getElementById("mclose").focus({preventScroll:true});
  setTimeout(()=>lmap&&lmap.invalidateSize(),RM.matches?0:360);
  try{await loadLeaflet()}catch(e){document.getElementById("map").innerHTML=`<p class="mnote">${esc(U("nomap"))}</p>`;return}
- if(!lmap){lmap=L.map("map",{zoomControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(lmap);layer=L.featureGroup().addTo(lmap);drawMarkers()}
- else{lmap.invalidateSize();drawMarkers()}
+ if(!lmap){lmap=L.map("map",{zoomControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(lmap);layer=L.featureGroup().addTo(lmap);view();drawMarkers()}
+ else{lmap.invalidateSize();view();drawMarkers()}
 });
 document.getElementById("mclose").addEventListener("click",closeMap);
 addEventListener("keydown",e=>{if(e.key==="Escape")closeMap()});
