@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet d'adresses Saint-Malo</title>
-<meta name="claude:search" content="Petit guide de voyage en forme de livre dont on tourne les pages, avec les bonnes adresses autour d'une location à Saint-Malo : Saint-Malo, Cancale, Dinan et Dinard. Mise en page éditoriale façon city guide imprimé, en double page sur grand écran et page par page sur téléphone, avec chapitres par ville, sommaire et adresses cliquables vers l'itinéraire.">
 <meta name="description" content="Les bonnes adresses de Saint-Malo, Cancale, Dinan et Dinard sélectionnées par Clés & Marées pour ses voyageurs : crêperies, tables, bars et balades.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clés &amp; Marées">
@@ -403,7 +402,6 @@ book.addEventListener("click",e=>{
  if(spread)(pos===0||x>r.width/2)?next():prev();
  else x<r.width*.3?prev():next();
 });
-addEventListener("claude:export",e=>e.detail.setRows("#book",P.flatMap(p=>(p.items||[]).map(([n,a,d,t])=>({Ville:T(p.city),Rubrique:T(p.h||p.sec),Adresse:T(n),Lieu:T(a),Téléphone:t||"",Note:T(d)})))));
 
 const COL={eat:"#2b4a66",drink:"#9a5b1f",see:"#3e7a52"};
 function labels(){
